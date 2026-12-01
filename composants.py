@@ -34,8 +34,8 @@ GLOSSAIRE = {
     "dépenses fiscales": "Impôts que l'État renonce à percevoir (réductions, exonérations, taux réduits). "
                          "Elles soutiennent les outre-mer hors budget : c'est un manque à gagner estimé, pas "
                          "de l'argent versé, et il ne s'additionne donc pas aux crédits.",
-    "DGOM": "Direction générale des outre-mer : l'administration centrale du ministère depuis 2013, environ "
-            "180 agents répartis en quatre sous-directions.",
+    "DGOM": "Direction générale des outre-mer : l'administration centrale du ministère depuis 2013, "
+            "organisée en quatre sous-directions.",
     "restes à payer": "Ce que l'État s'est engagé à payer et n'a pas encore payé. Il engage une opération entière "
                       "dès la signature, puis la paie au rythme des travaux.",
     "DROM": "Département et région d'outre-mer (article 73 de la Constitution) : Guadeloupe, Martinique, Guyane, "
@@ -151,6 +151,8 @@ def _html(t):
 
 
 def entete(surtitre, titre, sous=None, accent="vert"):
+    if st.session_state.get("page_accueil") is not None:           # absent quand l'écran tourne seul (banc de test)
+        st.page_link(st.session_state["page_accueil"], label="← Retour à l'accueil")
     st.markdown(f'<div class="entete {accent}"><div class="filet"></div>'
                 f'<div class="surtitre">{_html(surtitre)}</div><h1>{_html(titre)}</h1>'
                 + (f'<div class="sous">{_html(sous)}</div>' if sous else "") + "</div>",

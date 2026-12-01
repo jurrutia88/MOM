@@ -64,6 +64,9 @@ PAGE = """<!doctype html>
 const BASE = location.hostname.endsWith("github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/";
 const ECRAN = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length).replace(/[/]+$/, "") : "";
 if (ECRAN) history.replaceState(null, "", BASE + location.search + location.hash);
+// Le navigateur garde en mémoire le menu ouvert : sans ceci, une visite suivante sur téléphone s'ouvre sur le menu
+// et non sur l'accueil (CLSE, 30 novembre 2026).
+try { Object.keys(localStorage).filter(k => k.startsWith("stSidebarCollapsed")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@%(v)s/build/stlite.js";
 const app = mount({
   requirements: %(deps)s,
@@ -84,12 +87,21 @@ document.addEventListener("click", (e) => {
   const ecran = carte.getAttribute("data-ecran");
   const menu = [...document.querySelectorAll("#root a[href]")].find(a => a !== carte && !a.hasAttribute("data-ecran")
     && new URL(a.href).pathname.replace(/[/]+$/, "").endsWith("/" + ecran));
-  if (menu) { e.preventDefault(); menu.click(); }
+  if (menu) { e.preventDefault(); aller(menu); }
 }, true);
+// Sur téléphone, un clic sur un lien du menu replié le déplie par-dessus l'écran : on le replie aussitôt.
+const menuOuvert = () => document.querySelector("#root [data-testid='stSidebar']")?.getAttribute("aria-expanded") === "true";
+function aller(lien) {
+  const replie = !menuOuvert();
+  lien.click();
+  if (replie) for (const t of [50, 300, 900]) setTimeout(() => {
+    if (menuOuvert()) document.querySelector("#root [data-testid='stSidebarCollapseButton'] button")?.click();
+  }, t);
+}
 function ouvrir(essai) {
   const lien = [...document.querySelectorAll("#root a[href]")]
     .find(a => new URL(a.href).pathname.replace(/[/]+$/, "").endsWith("/" + ECRAN));
-  if (lien) lien.click(); else if (essai < 180) setTimeout(() => ouvrir(essai + 1), 500);   // le menu peut mettre une minute à paraître
+  if (lien) aller(lien); else if (essai < 180) setTimeout(() => ouvrir(essai + 1), 500);   // le menu peut mettre une minute à paraître
 }
 obs.observe(document.getElementById("root"), { childList: true, subtree: true });
 </script>

@@ -207,11 +207,8 @@ def fonctionnement(pap, mission, marge):
     controle("Masse salariale cabinet + DGOM (M€ : estimation ; basse ; haute)", [round(x / 1e6) for x in est])
     sortie = [[k, F[k]["valeur"], F[k]["statut"], F[k]["source"]]
               for k in ("Agents de la direction générale des outre-mer", "Membres du cabinet",
-                        "Personnels support du cabinet", "Emplois du service militaire adapté", "dont volontaires")]
-    sortie += [["Masse salariale cabinet + DGOM, estimation (€)", round(est[0]), "Estimé",
-                "Effectifs × coûts moyens du PAP 2026, programme 216"],
-               ["Masse salariale, borne basse (€)", round(est[1]), "Estimé", "idem, tous agents en catégorie B"],
-               ["Masse salariale, borne haute (€)", round(est[2]), "Estimé", "idem, tous agents en catégorie A"]]
+                        "Personnels support du cabinet", "dont militaires du commandement du SMA",
+                        "Emplois 2026 selon le Sénat")]
     ecrire("fonctionnement_chiffres.csv", ["indicateur", "valeur", "statut", "source"], sortie)
 
 
@@ -300,7 +297,9 @@ def ministres():
         ["Mandats de secrétaire d'État", rangs.count("Secrétaire d'État")],
         ["Périodes de rattachement", ", ".join("%s-%s" % (a[:4], b[:4]) for a, b, _q in periodes)],
         ["Nombre de périodes de rattachement", len(periodes)],
-        ["Titres « outre-mer » non comptés", _non_comptes(nc)]])
+        ["Titres « outre-mer » non comptés", _non_comptes(nc)],
+        ["Comptés quand ils tenaient seuls le portefeuille", " et ".join(sorted(
+            {"%s %s" % (x["prenom"], x["nom"]) for x in nc} & {l[1] for l in lignes}, reverse=True))]])
 
 
 def _non_comptes(nc):

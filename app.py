@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """CLSE_MOM — le compagnon numérique du rapport du CLSE sur le ministère des Outre-mer.
 
-Huit écrans, ceux de l'architecture de Priscillia Ludosky (19 août 2026), formulés
+Huit écrans, dans l'ordre demandé par le CLSE le 30 novembre 2026, formulés
 comme des questions. Données : `donnees/`, écrites par `_scripts/exporter_socle.py`.
 
 Lancement local :  streamlit run app.py
@@ -9,29 +9,33 @@ Lancement local :  streamlit run app.py
 import streamlit as st
 
 st.set_page_config(page_title="Le ministère des Outre-mer en chiffres — CLSE", page_icon="🌊",
-                   layout="wide", initial_sidebar_state="auto")     # replié sur téléphone
+                   layout="wide", initial_sidebar_state="collapsed")  # le site s'ouvre sur l'accueil, le menu replié (CLSE, 30 novembre)
 
 import charte as c                      # noqa: E402  (après set_page_config)
 from composants import NBSP, entete, fond, fr, fr_typo, lire    # noqa: E402
 
-# (adresse, mot du menu, question de Priscillia, contenu prévu)
+# (adresse, mot du menu, question, contenu) : intitulés arrêtés par le CLSE le 30 novembre 2026
 ECRANS = [
     ("histoire", "L'histoire", "D'où vient le ministère des Outre-mer ?",
      "Une frise historique et quelques chiffres de contexte."),
-    ("fonctionnement", "Le fonctionnement", "Comment fonctionne le ministère aujourd'hui ?",
-     "Son administration, ses effectifs, son coût, et les attributions que lui donne le décret."),
-    ("ministres", "Les ministres", "Qui a dirigé le ministère ?",
-     "Rang, rattachement, durée des mandats, femmes, ancrage ultramarin."),
-    ("budget", "Le budget", "Quel pouvoir budgétaire réel a le ministère ?",
-     "De l'effort de l'État aux crédits que le ministère décide vraiment, action par action, et ce qu'il reste à payer."),
-    ("statuts", "Les statuts", "Pourquoi les 13 outre-mer n'ont-ils pas tous le même statut ?",
+    ("statuts", "Les statuts", "Outre-mer : quels statuts pour quels territoires ?",
      "La carte des statuts français, puis la lecture européenne."),
-    ("territoires", "Les territoires", "Quels impacts concrets selon les territoires ?",
-     "Pauvreté, prix alimentaires, importations, chômage — territoire par territoire."),
-    ("representation", "La représentation", "Comment les outre-mer sont-ils représentés ?",
-     "Les sièges à l'Assemblée nationale, rapportés à la population."),
-    ("transformer", "Transformer", "Que faut-il transformer ?",
-     "Les constats qui comptent, les scénarios et les organes."),
+    ("fonctionnement", "Le fonctionnement", "Comment fonctionne le ministère aujourd'hui ?",
+     "Son administration, ses effectifs et les attributions que lui donne le décret."),
+    ("ministres", "Les ministres", "Qui a dirigé le ministère ?",
+     "Rang, rattachement, durée des mandats, parité de genre et ancrage ultramarin."),
+    ("budget", "Le budget", "Quel pouvoir budgétaire réel a le ministère ?",
+     "De l'effort budgétaire de l'État aux crédits de la mission Outre-mer, leur répartition et les engagements "
+     "restant à payer."),
+    ("territoires", "Les inégalités territoriales",
+     "Quelles inégalités le fonctionnement actuel produit-il, territoire par territoire ?",
+     "Environnement et climat, souveraineté alimentaire, précarité et vie chère, démocratie : les réalités territoire "
+     "par territoire."),
+    ("representation", "Représentation et pouvoir de décision",
+     "Quelle représentation et quel pouvoir de décision pour les Outre-mer ?",
+     "La représentation parlementaire des Outre-mer et leur place dans les décisions politiques."),
+    ("transformer", "Transformer le ministère", "Que faut-il transformer ?",
+     "Le CLSE propose une réforme du ministère des Outre-mer."),
 ]
 
 
@@ -114,6 +118,7 @@ def a_venir(numero, question, quoi):
 
 
 pages = [st.Page(accueil, title="Accueil", url_path="accueil", default=True)]
+st.session_state["page_accueil"] = pages[0]           # le lien « Accueil » en tête de chaque écran (composants.entete)
 CONSTRUITS = {"histoire": "ecrans/e1_histoire.py", "fonctionnement": "ecrans/e2_fonctionnement.py",
               "statuts": "ecrans/e5_statuts.py", "territoires": "ecrans/e6_territoires.py",
               "representation": "ecrans/e7_representation.py", "ministres": "ecrans/e3_ministres.py",

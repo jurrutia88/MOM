@@ -86,6 +86,11 @@ def css():
     .pied .renvoi {{ font-style: normal; color: {BLEU}; }}
     abbr {{ text-decoration: underline dotted {FILET}; cursor: help; }}
     [data-testid="stElementToolbar"] {{ display: none; }}
+    /* le bouton du menu porte le mot « Menu » (CLSE, 30 novembre) */
+    [data-testid="stExpandSidebarButton"] {{ width: auto !important; padding: 4px 12px !important; background: {BLANC};
+        border: 1px solid {VERT} !important; border-radius: 6px; }}
+    [data-testid="stExpandSidebarButton"]::after {{ content: "Menu"; font-weight: 700; color: {VERT}; margin-left: 4px; }}
+    [data-testid="stPageLink"] p {{ color: {VERT}; font-weight: 700; font-size: .88rem; }}
     {''.join(blocs)}
     @media (max-width: 640px) {{
         .entete h1 {{ font-size: 1.55rem; }}

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Écran 5 — Pourquoi les 13 outre-mer n'ont-ils pas tous le même statut ?
+"""Écran 2 — Outre-mer : quels statuts pour quels territoires ?
 
 Statuts et régimes européens : onglet E5 du socle. Explications reprises de la fiche variable V5
 (« Diversité institutionnelle », v4, socle 2026), sections 1.3 et 2.1.
@@ -25,7 +25,7 @@ EUROPE = S[S.regime_europeen != "aucun"].regime_europeen.nunique()  # RUP, PTOM
 DROM = int((S.groupe == "Article 73").sum())
 REVISION = 2003                          # révision constitutionnelle du 28 mars 2003
 
-entete("Écran 5 · Les statuts", f"Pourquoi les {NB} outre-mer n'ont-ils pas tous le même statut ?",
+entete("Écran 2 · Les statuts", "Outre-mer : quels statuts pour quels territoires ?",
        f"{en_lettres(CADRES).capitalize()} cadres dans la Constitution, {en_lettres(EUROPE)} régimes européens : un "
        f"même ministère pour des territoires que le droit ne traite pas de la même façon.")
 glossaire(["DROM", "COM", "article 73", "article 74", "habilitation", "sui generis", "RUP", "PTOM"])
@@ -101,22 +101,12 @@ carte("Titre XIII · la Nouvelle-Calédonie",
        "spécifique.",
        "L'accord de Bougival (2025) devait s'y ajouter. Sa traduction constitutionnelle a été rejetée par "
        "l'Assemblée nationale le 2 avril 2026 : le cadre reste celui de Nouméa."], "marine", d)
-a, b = st.columns(2, gap="medium")
 carte("Régimes particuliers · les TAAF et Clipperton",
       ["Ces deux territoires n'ont pas de population permanente. La Constitution renvoie à la loi le soin de fixer "
        "leur régime (article 72-3).",
        "Les Terres australes et antarctiques françaises sont administrées par un préfet. Clipperton, île du "
        "Pacifique, est placée sous l'autorité directe du Gouvernement ; elle n'est ni région ultrapériphérique ni "
-       "pays et territoire d'outre-mer de l'Union européenne."], "brun", a)
-carte("Dépasser le couple des articles 73 et 74 ?",
-      ["Plusieurs tentatives ont voulu ouvrir une autre voie. Le projet de révision constitutionnelle de 2018, qui "
-       "élargissait la différenciation, n'a pas abouti. En mai 2022, l'appel de Fort-de-France des présidents "
-       "d'exécutifs d'outre-mer a demandé une refondation de la relation avec l'État et un droit plus différencié.",
-       "Pour la Nouvelle-Calédonie, l'accord de Bougival (2025) prévoyait un « État de la Nouvelle-Calédonie » ; "
-       "adoptée par le Sénat, sa traduction constitutionnelle a été rejetée par l'Assemblée nationale le 2 avril "
-       "2026, par la gauche et le Rassemblement national pour des raisons opposées.",
-       "Pourquoi elles butent : toute sortie du cadre passe par une révision de la Constitution, donc par une "
-       "majorité des trois cinquièmes du Parlement réuni en Congrès, ou par un référendum."], "orange", b)
+       "pays et territoire d'outre-mer de l'Union européenne."], "brun")
 pied("Fiche variable V5, « Diversité institutionnelle », v4.1 (2026) : Constitution, code général des collectivités "
      "territoriales, rapports parlementaires ; Assemblée nationale, séance du 2 avril 2026 ; loi n° 2007-224 du "
      "21 février 2007 (Clipperton)", renvoi=RENVOI)

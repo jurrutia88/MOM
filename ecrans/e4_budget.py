@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Écran 4 — Quel pouvoir budgétaire réel a le ministère ?
+"""Écran 5 — Quel pouvoir budgétaire réel a le ministère ?
 
 Textes repris du deck du diagnostic (23 septembre 2026), diapositives budget,
 validés par José et par la présidente du CLSE (5,1 % « soit cinq euros sur cent »,
@@ -36,7 +36,7 @@ lodeom = A.set_index("code").loc["138-01"]
 dot = A.set_index("code").loc["123-06"]
 engage = A.contraint_eur.sum() / A.cp_eur.sum()               # part de la mission engagée d'avance
 
-entete("Écran 4 · Le budget", "Quel pouvoir budgétaire réel a le ministère ?",
+entete("Écran 5 · Le budget", "Quel pouvoir budgétaire réel a le ministère ?",
        "Ce que l'État consacre aux outre-mer, ce que le ministère en porte, et ce qu'il en décide vraiment. "
        "Tous les montants sont en crédits de paiement, l'argent effectivement dépensé dans l'année.")
 glossaire(["DPT", "Mission Outre-mer", "P138", "P123", "LODEOM", "CP", "restes à payer", "dépenses fiscales"])

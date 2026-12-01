@@ -25,11 +25,11 @@ glossaire(["rang", "rattaché à l'Intérieur", "mandat", "DGOM"])
 PERIODES = int(lire("ministres_chiffres.csv").set_index("indicateur").valeur["Nombre de périodes de rattachement"])
 chiffres_cles()
 t = st.columns(4)
-tuile(t[0], "1894", "un ministère des Colonies sort de la tutelle de la Marine")
+tuile(t[0], "1894", "le ministère des Colonies devient autonome, après des rattachements à la Marine et au Commerce")
 tuile(t[1], "1946", "la Guadeloupe, la Martinique, la Guyane et La Réunion deviennent des départements", "bleugris")
 tuile(t[2], f"{PERIODES} périodes",
       f"où le portefeuille est {sigle('rattaché à l' + chr(39) + 'Intérieur')}", "orange")
-tuile(t[3], "1 décret", "fixe aujourd'hui son périmètre, et le Premier ministre le réécrit à chaque gouvernement",
+tuile(t[3], "1 décret", "fixe aujourd'hui ses responsabilités, qui peuvent évoluer d'un gouvernement à l'autre",
       "orange")
 st.markdown("")
 
@@ -70,8 +70,8 @@ with d:
           ["le ministère des Outre-mer descend d'une administration coloniale : d'abord un service de la Marine, "
            "puis un ministère des Colonies en 1894.",
            f"Sous la Ve République, le portefeuille change de nom, de rang et de tutelle — il est rattaché à "
-           f"l'Intérieur pendant {en_lettres(PERIODES)} périodes. Depuis 2025, il est de plein exercice, mais par un décret que le "
-           "Premier ministre écrit seul."], "orange")
+           f"l'Intérieur pendant {en_lettres(PERIODES)} périodes. Depuis 2025, il est de plein exercice ; ses responsabilités "
+           "sont définies par décret et peuvent évoluer d'un gouvernement à l'autre."], "orange")
     carte("Sur les sources",
           ["Les jalons fondés sur un texte — loi, décret — sont confirmés. Ceux qui reposent sur des travaux "
            "d'histoire ou des ouvrages de référence sont signalés « source secondaire »."], "marine")

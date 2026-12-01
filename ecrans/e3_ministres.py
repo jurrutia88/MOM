@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Écran 3 — Qui a dirigé le ministère des Outre-mer ?
+"""Écran 4 — Qui a dirigé le ministère des Outre-mer ?
 
 Textes repris du deck du diagnostic (23 septembre 2026), diapositives « Les ministres » et
 « Qui occupe le poste », validés par José. Règle d'ancrage du 17 septembre 2026 : seul compte
@@ -25,7 +25,9 @@ K = lire("ministres_chiffres.csv").set_index("indicateur").valeur
 ARRET = pd.Timestamp(K["Date d'arrêt de la base"])
 SOURCE = f"Journal officiel — base des {K['Mandats']} mandats arrêtée au {ARRET:%d/%m/%Y}"
 REGLE = ("Un mandat = une nomination dans un gouvernement. On compte le membre du gouvernement chargé des outre-mer ; "
-         "le ministre de l'Intérieur seulement quand personne d'autre ne tient le portefeuille. Non comptés : "
+         "le ministre de l'Intérieur seulement quand personne d'autre ne tient le portefeuille : "
+         + K["Comptés quand ils tenaient seuls le portefeuille"] + " sont comptés pour ces seules semaines. Non comptés, "
+         "parce qu'une autre personne tenait alors le portefeuille ou qu'il s'agissait d'un intérim : "
          + K["Titres « outre-mer » non comptés"])
 PRES = list(P.president)
 # libellés courts : huit colonnes doivent tenir sur un téléphone
@@ -59,7 +61,7 @@ ETAT_ANCIENS = ETAT[ETAT.debut < "2017"]
 ETAT_RECENT = ETAT[ETAT.debut >= "2017"].sort_values("debut").iloc[0]
 nes = M[M.ancrage == "né outre-mer"]
 
-entete("Écran 3 · Les ministres", "Qui a dirigé le ministère des Outre-mer ?",
+entete("Écran 4 · Les ministres", "Qui a dirigé le ministère des Outre-mer ?",
        f"{pers} personnes et {n} mandats depuis {AN0}. À quel rang, combien de temps elles restent, et qui elles sont.")
 glossaire(["mandat", "rang", "plein exercice", "rattaché à l'Intérieur", "ancrage"])
 
@@ -239,14 +241,13 @@ carte("Ce graphique montre que…",
        f"Les femmes restent présentes, mais leur part recule : "
        f"{P.set_index('president').part_femmes_pct['Hollande']} % des mandats sous François Hollande, "
        f"{P.set_index('president').part_femmes_pct['Macron']} % depuis."], "orange", cs[0])
-carte("Ce que ces dates suivent",
+carte("Femmes ministres : repères historiques",
       [f"<b>{PREMIERE_FEMME}</b> — la première femme, {ordre[ordre.sexe == 'F'].ministre.iloc[0]}, arrive deux ans après la loi sur la parité, un an "
        "après la loi Taubira et la loi du 16 novembre 2001 contre les discriminations.",
        f"<b>{nes.debut.min()[:4]}</b> — la première ministre née outre-mer, {NOMS_NES[0]}, est nommée un mois "
        f"après le décret du 27 mai 2009 qui clôt la grève générale de Guadeloupe, "
        f"{en_lettres(int(nes.debut.min()[:4]) - AN0)} ans après la création du portefeuille.",
-       f"<b>{nes.fin.max()[:4]}</b> — la parenthèse se ferme trois semaines après l'accord qui clôt le conflit guyanais.",
-       "Ces dates se suivent ; le rapport n'établit pas de lien de cause."], "bleugris", cs[1])
+       f"<b>{nes.fin.max()[:4]}</b> — la parenthèse se ferme trois semaines après l'accord qui clôt le mouvement social en Guyane."], "bleugris", cs[1])
 carte("Qui, et de quel ancrage",
       [f"<b>Nés outre-mer</b> : {', '.join(NOMS_NES)}.",
        f"<b>Autre forme d'{sigle('ancrage')}</b> : {', '.join(NOMS_AUTRES)} — "

@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Écran 6 — Quels impacts concrets selon les territoires ?
+"""Écran 6 — Quelles inégalités le fonctionnement actuel produit-il, territoire par territoire ?
 
 Indicateurs : onglet DATA_Territorial_PIV du socle (Partie IV du rapport, Sénat 2026, INSEE, IEOM…).
 Richesse et effort : onglet DATA_PIB_hab_13terr et annexe territoriale du DPT 2026 ; textes repris de la
@@ -96,9 +96,9 @@ def silhouettes(T):
     st.plotly_chart(fig, width="stretch", config=c.CONFIG)
 
 
-entete("Écran 6 · Les territoires", "Quels impacts concrets selon les territoires ?",
-       "Pauvreté, prix, emploi, santé, éducation : ce que le fonctionnement actuel produit, territoire par "
-       "territoire, comparé à la moyenne nationale.")
+entete("Écran 6 · Les inégalités territoriales",
+       "Quelles inégalités le fonctionnement actuel produit-il, territoire par territoire ?",
+       "Pauvreté, prix, emploi, santé, éducation : les réalités de chaque territoire, comparées à la moyenne nationale.")
 glossaire(["seuil de pauvreté national", "NEET", "indice de Gini", "PIB par habitant"])
 
 DROM = ["Guadeloupe", "Martinique", "Guyane", "La Réunion", "Mayotte"]
@@ -118,49 +118,7 @@ st.markdown("")
 
 noms = I.drop_duplicates("num").set_index("num")       # la liste des indicateurs, pour le tableau par territoire
 
-# ───────────────────────────────────────── 1 · comparer, sur les quatre indicateurs de la commande
-# Le tableau « Croisement Rapport x DATA » du CLSE (août 2026, bloc 4A) demandait un tableau comparatif par
-# territoire avec filtres : pauvreté, prix alimentaires, alimentation importée, chômage. Le comparateur est réduit
-# à ces quatre indicateurs (colonne Décision).
-COMMANDE = [1, 3, 4, 5]
-st.markdown("### Comparer les territoires")
-etiq = {n: f"{noms.loc[n, 'indicateur']} ({noms.loc[n, 'unite']})" for n in COMMANDE}
-choix_ind = st.radio("Indicateur", list(etiq.values()), horizontal=True, label_visibility="collapsed")
-num = next(n for n, e in etiq.items() if e == choix_ind)
-SI = I[I.num == num]
-ref = SI[SI.reference == "oui"]
-V = SI[(SI.reference == "non") & SI.valeur.notna()].sort_values("valeur")
-nd = SI[(SI.reference == "non") & SI.valeur.isna()]
-pct = "%" in noms.loc[num, "unite"]
-fmt = lambda v: fr(v, 0) if v >= 100 or v == int(v) else fr(v)          # noqa: E731
-coul = [c.BLEU_GRIS if comp == "O" else c.CLAIR[c.BLEU_GRIS] for comp in V.comparable]
-txt = [f"{m if isinstance(m, str) else ''}{fmt(v)}{' %' if pct else ''}" + ("" if comp == "O" else f" ({mil})")
-       for v, m, comp, mil in zip(V.valeur, V.marque, V.comparable, V.millesime)]
-fig = go.Figure()
-c.barres(fig, V.territoire, V.valeur, coul, text=txt, textcolor=c.MARINE, customdata=V[["millesime"]].values,
-         hover="<b>%{y}</b> : %{x}<br>%{customdata[0]}<extra></extra>")
-haut = max(V.valeur.max(), ref.valeur.max() if len(ref) else 0)
-if len(ref):
-    fig.add_vline(x=ref.iloc[0].valeur, line=dict(color=c.ORANGE, width=2, dash="dash"), layer="below")
-    fig.add_annotation(x=ref.iloc[0].valeur, y=1.0, yref="paper", yanchor="bottom", showarrow=False,
-                       text=f"<b>France : {fmt(ref.iloc[0].valeur)}{' %' if pct else ''}</b>",
-                       font=dict(size=12, color=c.ORANGE))
-fig.update_layout(height=110 + 38 * len(V), margin=dict(r=40, t=34),
-                  xaxis=dict(range=[0, haut * 1.3], showgrid=True, gridcolor=c.GRILLE, title=noms.loc[num, "unite"]),
-                  yaxis=dict(showgrid=False, tickfont=dict(size=12, color=c.MARINE)))
-st.plotly_chart(fig, width="stretch", config=c.CONFIG)
-prec = []
-if (V.comparable == "N").any():
-    prec.append("barres claires : année ou méthode différente, l'année est indiquée")
-if V.marque.eq("≈").any():
-    prec.append("« ≈ » : valeur lue sur un graphique de la source")
-if len(nd):
-    prec.append("non disponible : " + ", ".join(nd.territoire))
-if prec:
-    st.caption(" · ".join(prec).capitalize() + ".")
-pied(" ; ".join(dict.fromkeys(SI.source)) + f" — année de référence : {SI.millesime.mode().iloc[0]}", renvoi=RENVOI)
-
-# ───────────────────────────────────────── 2 · un territoire, tous les indicateurs
+# ───────────────────────────────────────── 1 · un territoire, tous les indicateurs
 st.markdown("### Un territoire, tous ses indicateurs")
 FT = lire("fiche_territoriale.csv")
 terrs = [t for t in dict.fromkeys(I[(I.reference == "non") & I.valeur.notna()].territoire)
@@ -199,7 +157,7 @@ else:
     pied("Socle « chiffres clés » de la Partie IV : Sénat, commission d'enquête sur les inégalités systémiques outre-mer "
          "(2026), d'après INSEE, DEPP, DGS, DREES, CNAF, Assurance maladie, ISEE, ISPF, STSEE", renvoi=RENVOI)
 
-# ───────────────────────────────────────── 3 · l'indice intégré de précarité
+# ───────────────────────────────────────── 2 · l'indice intégré de précarité
 st.markdown("### Un indice pour comparer les cinq départements")
 X = lire("territoires_precarite.csv")
 XD = lire("territoires_precarite_detail.csv")
@@ -290,7 +248,7 @@ pied("socle « chiffres clés » de la Partie IV (Sénat 2026, d'après INSEE, D
      "jeunes sans emploi ni formation lus sur un graphique ; inégalités de la Guyane en 2017", statut="Calcul",
      renvoi=RENVOI)
 
-# ───────────────────────────────────────── 4 · richesse et effort
+# ───────────────────────────────────────── 3 · richesse et effort
 st.markdown("### Des réalités très hétérogènes, un effort qui ne suit pas les besoins")
 T = E[E.cp_2026_eur.notna()].copy()
 vue = st.radio("Afficher", ["Les territoires", "La richesse produite", "L'effort de l'État", "Pour 1 € dépensé"],

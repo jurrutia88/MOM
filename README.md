@@ -92,3 +92,4 @@ chiffres : elles sont fabriquées une fois pour toutes et ne passent pas par le 
 ## État
 
 Les écrans 1 à 7 sont construits ; l'écran 8 (que faut-il transformer ?) attend les scénarios.
+Les fichiers de `ecrans/` gardent leur ancien numéro ; l'ordre du menu est la liste `ECRANS` de `app.py`.

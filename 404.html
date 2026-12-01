@@ -25,6 +25,9 @@
 const BASE = location.hostname.endsWith("github.io") ? "/" + location.pathname.split("/")[1] + "/" : "/";
 const ECRAN = location.pathname.startsWith(BASE) ? location.pathname.slice(BASE.length).replace(/[/]+$/, "") : "";
 if (ECRAN) history.replaceState(null, "", BASE + location.search + location.hash);
+// Le navigateur garde en mémoire le menu ouvert : sans ceci, une visite suivante sur téléphone s'ouvre sur le menu
+// et non sur l'accueil (CLSE, 30 novembre 2026).
+try { Object.keys(localStorage).filter(k => k.startsWith("stSidebarCollapsed")).forEach(k => localStorage.removeItem(k)); } catch (e) {}
 import { mount } from "https://cdn.jsdelivr.net/npm/@stlite/browser@1.12.1/build/stlite.js";
 const app = mount({
   requirements: ["plotly==5.24.1"],
@@ -32,34 +35,34 @@ const app = mount({
   streamlitConfig: {"theme.base": "light", "theme.primaryColor": "#2A7C6F", "theme.backgroundColor": "#FFFFFF", "theme.secondaryBackgroundColor": "#F7F5F2", "theme.textColor": "#1D323F", "theme.font": "sans serif"},
   files: {
   "app.py": {
-    "url": "./app.py?v=4b2dfcd599"
+    "url": "./app.py?v=124c0826a9"
   },
   "charte.py": {
-    "url": "./charte.py?v=acedebef11"
+    "url": "./charte.py?v=c6fb175b6f"
   },
   "composants.py": {
-    "url": "./composants.py?v=1231826157"
+    "url": "./composants.py?v=6aa3a9356e"
   },
   "ecrans/e1_histoire.py": {
-    "url": "./ecrans/e1_histoire.py?v=b0cd62a18f"
+    "url": "./ecrans/e1_histoire.py?v=b6e2b56d22"
   },
   "ecrans/e2_fonctionnement.py": {
-    "url": "./ecrans/e2_fonctionnement.py?v=55ab4a3c17"
+    "url": "./ecrans/e2_fonctionnement.py?v=9c35d00fce"
   },
   "ecrans/e3_ministres.py": {
-    "url": "./ecrans/e3_ministres.py?v=9e5c64a8a0"
+    "url": "./ecrans/e3_ministres.py?v=e52cab6060"
   },
   "ecrans/e4_budget.py": {
-    "url": "./ecrans/e4_budget.py?v=6555fdbbb0"
+    "url": "./ecrans/e4_budget.py?v=bff9bd1d51"
   },
   "ecrans/e5_statuts.py": {
-    "url": "./ecrans/e5_statuts.py?v=d8ed7f84c2"
+    "url": "./ecrans/e5_statuts.py?v=d11baae59a"
   },
   "ecrans/e6_territoires.py": {
-    "url": "./ecrans/e6_territoires.py?v=af3ed35bc8"
+    "url": "./ecrans/e6_territoires.py?v=009f99f7e7"
   },
   "ecrans/e7_representation.py": {
-    "url": "./ecrans/e7_representation.py?v=30204c1929"
+    "url": "./ecrans/e7_representation.py?v=4853b41f7b"
   },
   "donnees/budget_cascade.csv": {
     "url": "./donnees/budget_cascade.csv?v=dbe2ff6bb2"
@@ -74,7 +77,7 @@ const app = mount({
     "url": "./donnees/budget_serie.csv?v=8d2fd74771"
   },
   "donnees/chiffres_cites.csv": {
-    "url": "./donnees/chiffres_cites.csv?v=f6618d55fe"
+    "url": "./donnees/chiffres_cites.csv?v=69ea2bc2c7"
   },
   "donnees/fiche_rubriques.csv": {
     "url": "./donnees/fiche_rubriques.csv?v=c853d9e8fc"
@@ -89,22 +92,22 @@ const app = mount({
     "url": "./donnees/fonctionnement_actions.csv?v=69dd56db66"
   },
   "donnees/fonctionnement_chiffres.csv": {
-    "url": "./donnees/fonctionnement_chiffres.csv?v=c36470c841"
+    "url": "./donnees/fonctionnement_chiffres.csv?v=61e5238755"
   },
   "donnees/histoire_jalons.csv": {
-    "url": "./donnees/histoire_jalons.csv?v=a73eaf7f04"
+    "url": "./donnees/histoire_jalons.csv?v=ec94943803"
   },
   "donnees/indicateurs.csv": {
-    "url": "./donnees/indicateurs.csv?v=8f8cb8ff80"
+    "url": "./donnees/indicateurs.csv?v=0688dcfa75"
   },
   "donnees/ministres_chiffres.csv": {
-    "url": "./donnees/ministres_chiffres.csv?v=c2da57d749"
+    "url": "./donnees/ministres_chiffres.csv?v=15f312ca88"
   },
   "donnees/ministres_mandats.csv": {
-    "url": "./donnees/ministres_mandats.csv?v=265910d791"
+    "url": "./donnees/ministres_mandats.csv?v=9c5e80bdd9"
   },
   "donnees/ministres_presidents.csv": {
-    "url": "./donnees/ministres_presidents.csv?v=230c695e32"
+    "url": "./donnees/ministres_presidents.csv?v=5303d3d25a"
   },
   "donnees/politique_chiffres.csv": {
     "url": "./donnees/politique_chiffres.csv?v=4f4cd9b429"
@@ -178,12 +181,21 @@ document.addEventListener("click", (e) => {
   const ecran = carte.getAttribute("data-ecran");
   const menu = [...document.querySelectorAll("#root a[href]")].find(a => a !== carte && !a.hasAttribute("data-ecran")
     && new URL(a.href).pathname.replace(/[/]+$/, "").endsWith("/" + ecran));
-  if (menu) { e.preventDefault(); menu.click(); }
+  if (menu) { e.preventDefault(); aller(menu); }
 }, true);
+// Sur téléphone, un clic sur un lien du menu replié le déplie par-dessus l'écran : on le replie aussitôt.
+const menuOuvert = () => document.querySelector("#root [data-testid='stSidebar']")?.getAttribute("aria-expanded") === "true";
+function aller(lien) {
+  const replie = !menuOuvert();
+  lien.click();
+  if (replie) for (const t of [50, 300, 900]) setTimeout(() => {
+    if (menuOuvert()) document.querySelector("#root [data-testid='stSidebarCollapseButton'] button")?.click();
+  }, t);
+}
 function ouvrir(essai) {
   const lien = [...document.querySelectorAll("#root a[href]")]
     .find(a => new URL(a.href).pathname.replace(/[/]+$/, "").endsWith("/" + ECRAN));
-  if (lien) lien.click(); else if (essai < 180) setTimeout(() => ouvrir(essai + 1), 500);   // le menu peut mettre une minute à paraître
+  if (lien) aller(lien); else if (essai < 180) setTimeout(() => ouvrir(essai + 1), 500);   // le menu peut mettre une minute à paraître
 }
 obs.observe(document.getElementById("root"), { childList: true, subtree: true });
 </script>

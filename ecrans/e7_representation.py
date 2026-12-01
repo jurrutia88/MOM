@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Écran 7 — Comment les outre-mer sont-ils représentés ?
+"""Écran 7 — Quelle représentation et quel pouvoir de décision pour les Outre-mer ?
 
 Sièges : onglet E7 du socle (Code électoral, 17e législature). Populations : décret n° 2025-1362 (INSEE) et
 instituts des collectivités. Lecture politique reprise de la fiche variable V4 (« Représentativité », v4),
@@ -25,7 +25,8 @@ SIEGES_OM = K["Sièges de députés des outre-mer"]
 SIEGES_AN = K["Sièges de l'Assemblée nationale"]
 C = lire("chiffres_cites.csv").set_index("cle").valeur          # groupe GDR et seuil d'un groupe
 
-entete("Écran 7 · La représentation", "Comment les outre-mer sont-ils représentés ?",
+entete("Écran 7 · Représentation et pouvoir de décision",
+       "Quelle représentation et quel pouvoir de décision pour les Outre-mer ?",
        "À l'Assemblée nationale, des sièges très inégalement répartis entre territoires. Et, selon les "
        "majorités, un poids qui change du tout au tout.")
 glossaire(["législature", "groupe politique"])
@@ -41,8 +42,8 @@ tuile(t[1], f"≈ {fr(K['Part de la population (%)'])} %", "de la population de 
 tuile(t[2], f"{HABITES}", "territoires habités, qui élisent leurs députés ; les TAAF et Clipperton n'ont pas de "
       "population permanente", "bleu")
 if DELEG:
-    tuile(t[3], f"{fr(DELEG, 0)}", "membres de la délégation aux outre-mer de l'Assemblée nationale, dont les députés "
-          "élus outre-mer", "bleugris")
+    tuile(t[3], f"{fr(DELEG, 0)}", "membres de la délégation aux outre-mer de l'Assemblée nationale, dont "
+          f"les {SIEGES_OM:.0f} députés ultramarins, membres de droit (novembre 2026)", "bleugris")
 st.markdown("")
 
 # ───────────────────────────────────────── 1 · les sièges et la population
@@ -103,8 +104,7 @@ carte("Un groupe qui existe grâce à eux",
        f"De 2022 à 2024, ils étaient {en_lettres(C['gdr_ultramarins_l16'])} sur "
        f"{fr(C['gdr_membres_l16'], 0)}.",
        f"Depuis la dissolution de 2024, ils sont {en_lettres(C['gdr_ultramarins_l17'])} sur "
-       f"{fr(C['gdr_membres_l17'], 0)}, soit {fr(100 * C['gdr_ultramarins_l17'] / C['gdr_membres_l17'], 0)} % — un point d'appui pour des majorités sur les questions "
-       f"ultramarines, mais aussi sur la sécurité sociale, l'écologie ou le budget."], "bleu", b)
+       f"{fr(C['gdr_membres_l17'], 0)}, soit {fr(100 * C['gdr_ultramarins_l17'] / C['gdr_membres_l17'], 0)} %."], "bleu", b)
 carte("Mais dispersés",
       [f"Les {fr(SIEGES_OM, 0)} députés se répartissent entre plusieurs groupes politiques, sans coordination "
        "systématique : ils "
@@ -240,13 +240,7 @@ with d:
            "démocrate et républicaine, où beaucoup d'élus ultramarins viennent de partis locaux autonomistes ou "
            "indépendantistes : ceux-là sont rangés d'après leur parti. Le rattachement financier déclaré à "
            "l'Assemblée sert de recoupement, pas de critère : plusieurs élus indépendantistes déclarent certaines "
-           "années le Parti communiste français.",
-           "Le classement en positions et en familles est un codage du CLSE ; le centre est rangé au bout clair de "
-           "la droite. Chaque case pèse les jours de siège : un suppléant compte le temps qu'il a siégé. « = » : deux "
-           "positions à égalité. « ND » : non-inscrit ou groupe non renseigné.",
-           "« – » : pas de député propre. Mayotte, partie du territoire des Comores, élit son premier député en "
-           "1977 ; Saint-Barthélemy et Saint-Martin votent dans une circonscription de la Guadeloupe jusqu'en "
-           "2012."], "bleugris")
+           "années le Parti communiste français."], "bleugris")
 pied("Assemblée nationale, base Sycomore des députés (fiches consultées le 29 octobre 2026) et listes annuelles de "
      "rattachement des députés aux partis ; codage des positions politiques : CLSE (grille du 18 novembre 2026). "
      "Saint-Barthélemy et Saint-Martin : circonscription propre depuis 2012. Méthode : onglet POL_Methode de la base",
@@ -266,8 +260,7 @@ with d:
           [f"Le concours national à affectation locale (CNAL) permet de passer un concours de la fonction publique "
            f"en choisissant d'être affecté dans son territoire. Lancé en 2020 : {fr(C['cnal_concours_2020_2025'], 0)} "
            f"concours jusqu'en 2025, environ {fr(C['cnal_postes_par_an'], 0)} postes par an — prometteur, mais "
-           f"marginal à l'échelle de la fonction publique ultramarine.",
-           "Les ministres eux-mêmes : voir l'écran 3."], "orange")
+           f"marginal à l'échelle de la fonction publique ultramarine."], "orange")
 pied("Fiche variable V4, v4 (2026) ; Sénat, rapport n° 264 (2025), Philippe Bas et Victorin Lurel, « L'action de "
      "l'État outre-mer : pour un choc régalien »", renvoi=RENVOI)
 
