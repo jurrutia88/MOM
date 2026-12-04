@@ -216,8 +216,15 @@ def fonctionnement(pap, mission, marge):
 def ministres():
     ws = WB["DATA_Ministres_base"]
     tete = [c.value for c in ws[1]]
-    M = [dict(zip(tete, [c.value for c in r])) for r in ws.iter_rows(min_row=2) if r[0].value]
+    # tableau unique (4 déc. 2026) : mandats comptés et titres non comptés, distingués par la colonne « compte »
+    tous = [dict(zip(tete, [c.value for c in r])) for r in ws.iter_rows(min_row=2) if r[0].value]
+    M = [m for m in tous if m["compte"] == "Oui"]
+    nc = [m for m in tous if m["compte"] == "Non"]
+    assert len(M) + len(nc) == len(tous), "colonne compte : Oui ou Non sur chaque ligne"
     j = lambda s: dt.datetime.strptime(s, "%d/%m/%Y").date()
+    for m in nc:
+        assert m["duree_jours"] == (j(m["date_sortie"]) - j(m["date_entree"])).days + 1, \
+            "durée fausse pour %s %s (titre non compté)" % (m["prenom"], m["nom"])
     P = tableau("REF_Presidences")
     court = {p["president"]: p["nom_court"] for p in P}
     lignes = []
@@ -281,7 +288,15 @@ def ministres():
         else:
             periodes.append([a, b, qui])
     controle("Périodes de rattachement à l'Intérieur", ["%s-%s" % (a[:4], b[:4]) for a, b, _q in periodes])
-    nc = tableau("DATA_Ministres_non_comptes")
+    _calc_portefeuille({
+        "Personnes distinctes": pers(lignes), "Mandats": len(lignes), "Durée médiane (jours)": st_.median(d),
+        "Durée moyenne d'un mandat (jours)": st_.mean(d), "Mandats de moins de six mois": sum(1 for x in d if x < 183),
+        "Femmes (personnes)": pers(f), "Femmes (mandats)": len(f), "Nés outre-mer (personnes)": pers(ne),
+        "Toute forme d'ancrage (personnes)": pers(anc),
+        "Personnes nommées au moins une fois ministre ou ministre d'État":
+            pers([l for l in lignes if l[4] in ("Ministre", "Ministre d'État")]),
+        "Mandats de plein exercice (portefeuille autonome)": sum(1 for l in lignes if l[9] == "plein exercice"),
+        "Titres « outre-mer » non comptés": len(nc)})
     ecrire("ministres_chiffres.csv", ["indicateur", "valeur"], [
         ["Date d'arrêt de la base", j(parametres()["Date d'arrêt de la base des ministres"]).isoformat()],
         ["Personnes", pers(lignes)], ["Mandats", len(lignes)],
@@ -302,11 +317,23 @@ def ministres():
             {"%s %s" % (x["prenom"], x["nom"]) for x in nc} & {l[1] for l in lignes}, reverse=True))]])
 
 
+def _calc_portefeuille(attendu):
+    """L'onglet CALC_Portefeuille calcule les mêmes chiffres en formules Excel : ils doivent être égaux aux nôtres."""
+    ws = WB["CALC_Portefeuille"]
+    lu = {r[0].value: r[1].value for r in ws.iter_rows(min_row=6, max_col=2) if r[0].value}
+    for k, v in attendu.items():
+        if lu.get(k) is None:
+            sys.exit("CALC_Portefeuille : « %s » n'a pas de valeur calculée. Ouvrir le classeur dans Excel, "
+                     "l'enregistrer, puis relancer l'export." % k)
+        if abs(float(lu[k]) - float(v)) > 1e-6:
+            sys.exit("CALC_Portefeuille : « %s » vaut %s dans Excel et %s dans l'export." % (k, lu[k], v))
+
+
 def _non_comptes(nc):
     """Une mention par personne, avec ses années : « Brice Hortefeux (2009-2011) »."""
     par = {}
     for n in nc:
-        qui = ("l'intérim d'" if str(n["fonction"]).startswith("Intérim") else "") + "%s %s" % (n["prenom"], n["nom"])
+        qui = ("l'intérim d'" if "intérim" in str(n["type_cas"]).lower() else "") + "%s %s" % (n["prenom"], n["nom"])
         a_, b_ = n["date_entree"][-4:], n["date_sortie"][-4:]
         lo, hi = par.get(qui, (a_, b_))
         par[qui] = (min(lo, a_), max(hi, b_))
