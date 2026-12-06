@@ -57,12 +57,31 @@ def nombre(v):
     return None if v in (None, "n.d.", "—", "") else float(v)
 
 
+def lignes_de(ws, debut=5):
+    """Numéros des lignes de la table : de la ligne 5 jusqu'à la première ligne vide (les blocs SOURCES et
+    CONVENTIONS, sous la table, ne sont pas des données)."""
+    r = debut
+    while any(c.value is not None for c in ws[r]):
+        yield r
+        r += 1
+
+
 def tableau(nom):
-    """Un onglet au format du v5 : titre, note, ligne vide, entêtes en ligne 4."""
+    """Un onglet au gabarit du socle : titre, description, ligne vide, entêtes en ligne 4, données jusqu'à la
+    première ligne vide."""
     ws = WB[nom]
     tete = [c.value for c in ws[4]]
-    return [dict(zip(tete, [c.value for c in r])) for r in ws.iter_rows(min_row=5)
-            if any(c.value is not None for c in r)]
+    return [dict(zip(tete, [c.value for c in ws[r]])) for r in lignes_de(ws)]
+
+
+def jour(v):
+    """Une date du socle (vraie date Excel, ou texte JJ/MM/AAAA ou AAAA-MM-JJ) → datetime.date."""
+    if isinstance(v, dt.datetime):
+        return v.date()
+    if isinstance(v, dt.date):
+        return v
+    s = str(v).strip()
+    return dt.date.fromisoformat(s) if "-" in s else dt.datetime.strptime(s, "%d/%m/%Y").date()
 
 
 def parametres():
@@ -98,7 +117,7 @@ def chiffres_cites():
     # législature (un siège repris en cours de route n'est compté qu'une fois) ; le total vient de la source
     G = tableau("POL_GDR_elus")
     fin = {16: "2024", 17: "2026"}
-    ultra = {lg: sum(1 for g in G if int(g["Législature"]) == lg and str(g["Période"]).endswith(fin[lg]))
+    ultra = {lg: sum(1 for g in G if int(g["legislature"]) == lg and str(g["periode"]).endswith(fin[lg]))
              for lg in fin}
     for lg in fin:
         assert v["gdr_membres_l%d" % lg] - ultra[lg] < v["seuil_groupe_an"], \
@@ -152,11 +171,11 @@ def budget():
     controle("Missions contributrices (nombre)", len(mis))
     ecrire("budget_contributeurs.csv", ["mission", "cp_eur", "part_pct"],
            [[m["mission"], m["cp_2026_eur"], round(100 * m["cp_2026_eur"] / total, 2)] for m in mis])
-    # les séries 2007-2026 (onglets d'origine, entêtes en ligne 3)
+    # les séries 2007-2026
     ws = WB["DATA_Budget_DPT_07_26"]
     serie = [[int(ws.cell(r, 1).value), ws.cell(r, 2).value, nombre(ws.cell(r, 3).value),
               nombre(ws.cell(r, 4).value), nombre(ws.cell(r, 5).value)]
-             for r in range(4, ws.max_row + 1) if isinstance(ws.cell(r, 1).value, (int, float))]
+             for r in lignes_de(ws) if isinstance(ws.cell(r, 1).value, (int, float))]
     controle("Série DPT : années", "%d-%d" % (serie[0][0], serie[-1][0]))
     controle("Série DPT : dernière année (Md€ ; M€ ; %)", serie[-1][2:])
     controle("Série DPT : part de la Mission en 2007 (%)", serie[0][4])
@@ -164,16 +183,14 @@ def budget():
     ws = WB["DATA_Fiscal_09_26"]
     fisc = [[int(ws.cell(r, 1).value), ws.cell(r, 2).value, nombre(ws.cell(r, 3).value),
              nombre(ws.cell(r, 5).value), nombre(ws.cell(r, 6).value)]
-            for r in range(4, ws.max_row + 1) if isinstance(ws.cell(r, 1).value, (int, float))]
+            for r in lignes_de(ws) if isinstance(ws.cell(r, 1).value, (int, float))]
     controle("Dépenses fiscales : dernière année (M€ ; ratio)", [fisc[-1][0], fisc[-1][2], fisc[-1][4]])
     controle("Dépenses fiscales : pic (M€)", max(f[2] for f in fisc))
     ecrire("fiscal_serie.csv", ["annee", "gouvernement", "fiscal_m", "mission_m", "ratio"], fisc)
     # la tour de contrôle (sources et statuts)
     ws = WB["00_Statut_indicateurs"]
-    tete = next(r for r in range(1, 10) if ws.cell(r, 2).value == "Indicateur")
     ecrire("indicateurs.csv", ["ecran", "indicateur", "valeur", "millesime", "source", "statut"],
-           [[ws.cell(r, c).value for c in range(1, 7)] for r in range(tete + 1, ws.max_row + 1)
-            if ws.cell(r, 2).value])
+           [[ws.cell(r, c).value for c in range(1, 7)] for r in lignes_de(ws) if ws.cell(r, 2).value])
     return pap, mission, marge
 
 
@@ -193,7 +210,7 @@ def fonctionnement(pap, mission, marge):
             "restes_a_payer_m"], lignes)
     ws = WB["DATA_Restes_a_payer_13_25"]
     rap = [[int(ws.cell(r, 1).value), nombre(ws.cell(r, 3).value), nombre(ws.cell(r, 4).value)]
-           for r in range(4, ws.max_row + 1) if isinstance(ws.cell(r, 1).value, (int, float))]
+           for r in lignes_de(ws) if isinstance(ws.cell(r, 1).value, (int, float))]
     controle("Restes à payer : dernière année (année ; M€ ; mission M€)", rap[-1])
     ecrire("restes_serie.csv", ["annee", "restes_a_payer_m", "mission_m"], rap)
     F = {l["indicateur"]: l for l in tableau("DATA_Fonctionnement")}
@@ -214,10 +231,8 @@ def fonctionnement(pap, mission, marge):
 
 # ─────────────────────────────────────────────── 3 · les ministres (écrans 1 et 3)
 def ministres():
-    ws = WB["DATA_Ministres_base"]
-    tete = [c.value for c in ws[1]]
-    M = [dict(zip(tete, [c.value for c in r])) for r in ws.iter_rows(min_row=2) if r[0].value]
-    j = lambda s: dt.datetime.strptime(s, "%d/%m/%Y").date()
+    M = tableau("DATA_Ministres_base")
+    j = jour
     P = tableau("REF_Presidences")
     court = {p["president"]: p["nom_court"] for p in P}
     lignes = []
@@ -251,9 +266,10 @@ def ministres():
     pres = []
     for p in P:
         L = [l for l in lignes if l[7] == p["nom_court"]]
-        ans = (dt.date.fromisoformat(p["fin"]) - dt.date.fromisoformat(p["debut"])).days / 365.25
+        ans = (jour(p["fin"]) - jour(p["debut"])).days / 365.25
         en_cours = p is P[-1]
-        pres.append([p["nom_court"], p["debut"][:4], "" if en_cours else p["fin"][:4], len(L), pers(L),
+        pres.append([p["nom_court"], str(jour(p["debut"]).year), "" if en_cours else str(jour(p["fin"]).year),
+                     len(L), pers(L),
                      round(st_.mean(l[12] for l in L)), round(len(L) / ans, 2),
                      sum(1 for l in L if l[9] != "plein exercice"),
                      round(100 * sum(1 for l in L if l[2] == "F") / len(L)),
@@ -328,7 +344,7 @@ def _non_comptes(nc):
     par = {}
     for n in nc:
         qui = ("l'intérim d'" if str(n["fonction"]).startswith("Intérim") else "") + "%s %s" % (n["prenom"], n["nom"])
-        a_, b_ = n["date_entree"][-4:], n["date_sortie"][-4:]
+        a_, b_ = str(jour(n["date_entree"]).year), str(jour(n["date_sortie"]).year)
         lo, hi = par.get(qui, (a_, b_))
         par[qui] = (min(lo, a_), max(hi, b_))
     return ", ".join("%s (%s)" % (q, a_ if a_ == b_ else "%s-%s" % (a_, b_))
@@ -340,7 +356,7 @@ def histoire():
     types = {l["jalon"]: l["type"] for l in tableau("REF_Types_E1")}
     ws = WB["E1_Histoire"]
     lignes = []
-    for r in range(5, ws.max_row + 1):
+    for r in lignes_de(ws):
         jalon, date, fait, expl, src = (ws.cell(r, c).value for c in range(1, 6))
         if not jalon:
             continue
@@ -364,7 +380,7 @@ def statuts():
     T = {l["territoire"]: l for l in tableau("REF_Territoires")}
     ws = WB["E5_Statuts"]
     lignes = []
-    for r in range(5, ws.max_row + 1):
+    for r in lignes_de(ws):
         terr, fr_, ue, src = (ws.cell(r, c).value for c in range(1, 5))
         if not terr or terr not in T:
             continue
@@ -392,9 +408,9 @@ DIMENSIONS = [("Revenus", (1, 13)), ("Emploi", (5, 6, 7)), ("Éducation", (8,)),
 def territoires():
     ws = WB["DATA_Territorial_PIV"]
     lignes = []
-    for r in range(4, ws.max_row + 1):
+    for r in lignes_de(ws):
         v = [ws.cell(r, c).value for c in range(1, 9)]
-        if v[0] is None or v[1] in (None, "Territoire"):
+        if v[0] is None or v[1] in (None, "territoire"):
             continue
         ind, terr, val, mil, _ref, comp, src, com = v
         brut = str(val).strip()
@@ -416,7 +432,7 @@ def territoires():
     T = {l["territoire"]: l for l in tableau("REF_Territoires")}
     ws = WB["DATA_PIB_hab_13terr"]
     pib = []
-    for r in range(4, ws.max_row + 1):
+    for r in lignes_de(ws):
         terr, statut, eur, an, _pct, src = (ws.cell(r, c).value for c in range(1, 7))
         if not terr or not isinstance(eur, (int, float)):
             continue
@@ -498,7 +514,7 @@ SIEGES = {"Saint-Martin / Saint-Barthélemy": ("Saint-Martin", "Saint-Barthélem
 def representation(T):
     ws = WB["E7_Representation_AN"]
     lignes, total, an = [], None, None
-    for r in range(5, ws.max_row + 1):
+    for r in lignes_de(ws):
         terr, n, src = (ws.cell(r, c).value for c in range(1, 4))
         if not terr or not isinstance(n, int):
             continue
@@ -547,22 +563,19 @@ def _date_fr(t):
 
 
 def politique():
-    positions = [(l["Position"], l["Famille"], l["Ce qu'elle regroupe"], l["Couleur"])
-                 for l in tableau("POL_Positions")             # les notes sous le tableau n'ont pas de couleur
-                 if l.get("Position") and str(l.get("Couleur") or "").startswith("#")]
+    positions = [(l["position"], l["famille"], l["ce_qu_elle_regroupe"], l["couleur"])
+                 for l in tableau("POL_Positions") if l.get("position")]
+    assert all(str(c).startswith("#") for *_x, c in positions), "POL_Positions : une position sans couleur"
     connues = {p for p, *_ in positions}
-    retenue = lambda l: l.get("Position retenue") or l.get("Position retenue (José)")     # noqa: E731
-    groupes = {l["Groupe à l'Assemblée (Sycomore)"]: (retenue(l) or l["Position proposée"],
-                                                       l["Nature"]) for l in tableau("POL_Groupes")
-               if l.get("Groupe à l'Assemblée (Sycomore)")}
-    elus = {(int(l["Législature"]), l["Député"]): retenue(l) or l["Position proposée"]
-            for l in tableau("POL_GDR_elus") if l.get("Député")}
+    groupes = {l["groupe_sycomore"]: (l.get("position_retenue") or l["position_proposee"], l["nature"])
+               for l in tableau("POL_Groupes") if l.get("groupe_sycomore")}
+    elus = {(int(l["legislature"]), l["depute"]): l.get("position_retenue") or l["position_proposee"]
+            for l in tableau("POL_GDR_elus") if l.get("depute")}
     faux = sorted({p for p, _n in groupes.values() if not p.startswith("Élu par élu")} - connues
                   | (set(elus.values()) - connues))
     assert not faux, "positions absentes de POL_Positions : %s" % faux
     famille = {p: f for p, f, _d, _c in positions}
-    arret = dt.date.fromisoformat(dt.datetime.strptime(parametres()["Date de collecte Sycomore"],
-                                                       "%d/%m/%Y").date().isoformat())
+    arret = jour(parametres()["Date de collecte Sycomore"])
     lignes, inconnus = [], set()
     for m in tableau("POL_Deputes_Sycomore"):
         t = m["mandat"]

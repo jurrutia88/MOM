@@ -13,7 +13,13 @@ un téléchargement.
 `socle/Data_MOM — socle application v5.xlsx`. Rien n'est saisi ailleurs, ni dans le code des
 écrans, ni dans `donnees/`.
 
-- L'onglet **Lisez-moi** décrit les conventions et les onglets.
+- L'onglet **Lisez-moi** est l'index : une ligne par onglet (contenu, ce que vaut une ligne,
+  lu ou non par l'application, fiabilité).
+- Chaque onglet suit le même gabarit : titre (ligne 1), description (ligne 2), noms de colonnes
+  (ligne 4), données à partir de la ligne 5 **sans ligne vide**. Sous la table, après une ligne
+  vide : le bloc **SOURCES** (chaque source et sa fiabilité) puis le bloc **CONVENTIONS** (pour
+  chaque colonne : définition, unité, règle et justification). L'export lit une table jusqu'à
+  sa première ligne vide : pour ajouter une ligne, l'insérer au-dessus de cette ligne vide.
 - L'onglet **Journal_corrections** garde la trace de toute modification d'un chiffre : date,
   ancienne valeur, nouvelle valeur, raison, source.
 - L'onglet **REF_Controles** donne la valeur attendue de chaque chiffre-clé (51 contrôles).
