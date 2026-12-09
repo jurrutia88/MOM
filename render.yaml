@@ -1,0 +1,12 @@
+# Hébergement sur Render : un service web Python qui lance l'application Streamlit.
+# Créer le service : Render → New → Blueprint → choisir ce dépôt ; le plan se choisit à la création.
+services:
+  - type: web
+    name: le-ministere-des-outre-mer-en-chiffres
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r requirements.txt
+    startCommand: streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8

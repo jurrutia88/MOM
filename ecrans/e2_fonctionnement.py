@@ -28,7 +28,7 @@ glossaire(["DGOM"])
 chiffres_cles()
 t = st.columns(3)
 tuile(t[0], "1 cabinet ministériel", f"{CAB:.0f} membres et {SUPPORT:.0f} personnes en fonctions support au "
-      "1er juillet 2025")
+      "1er juillet 2026")
 tuile(t[1], f"{DGOM:.0f} personnes", f"au sein de la Direction générale des Outre-mer ({sigle('DGOM')}), dont "
       f"{SMA:.0f} militaires du commandement du Service militaire adapté (SMA), (2024)", "bleugris")
 tuile(t[2], f"{SOUS_DIR} sous-directions", "spécialisées, chargées des politiques économiques et sociales, des affaires "
@@ -71,7 +71,7 @@ with d:
     carte("Payé par l'Intérieur",
           ["Depuis 2012, une convention de gestion confie les personnels du ministère au programme 216 du "
            "ministère de l'Intérieur : sa masse salariale n'apparaît pas dans sa propre mission."], "orange")
-pied("Jaune « Personnels affectés dans les cabinets ministériels », PLF 2026, p. 11 ; Direction générale des outre-mer, "
+pied("Jaune « Personnels affectés dans les cabinets ministériels », PLF 2027 (situation au 1er juillet 2026) ; Direction générale des outre-mer, "
      "rapport d'activité 2024, p. 2 ; Sénat, rapport n° 810 (2025-2026), « Les inégalités systémiques outre-mer » ; PAP 2026, programme 216 ; "
      "arrêté du 30 octobre 2013 (sous-directions)", renvoi=RENVOI)
 

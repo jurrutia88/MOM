@@ -140,28 +140,44 @@ def budget():
     p138 = sum(a["cp_2026_eur"] for a in pap if a["programme"] == "P138")
     p123 = sum(a["cp_2026_eur"] for a in pap if a["programme"] == "P123")
     mission = p138 + p123
-    contraint = sum(a["cp_2026_eur"] * a["fraction_engagee_d_avance"] for a in pap)
+    # la part sans pouvoir de décision : les lignes retirées par le CLSE (arbitrage final du 08/12/2026), action par
+    # action ; le socle la calcule (colonne part_sans_pouvoir_de_decision), on vérifie ici qu'elle retombe sur les lignes
+    lignes = tableau("DATA_PAP_2026_lignes")
+    for a in pap:
+        L = [l for l in lignes if l["code_action"] == a["code"]]
+        assert abs(sum(l["cp_plf_2026_m"] for l in L) * 1e6 - a["cp_2026_eur"]) < 50000,             "les lignes de %s ne retombent pas sur le total de l'action" % a["code"]
+        assert abs(sum(l["cp_retires_m"] for l in L) * 1e6 - a["cp_2026_eur"] * a["part_sans_pouvoir_de_decision"]) < 1,             "la part sans pouvoir de décision de %s ne retombe pas sur les lignes" % a["code"]
+        assert all(abs(l["cp_conserves_m"] + l["cp_retires_m"] - l["cp_plf_2026_m"]) < 1e-6 for l in L), a["code"]
+    contraint = sum(a["cp_2026_eur"] * a["part_sans_pouvoir_de_decision"] for a in pap)
     marge = mission - contraint
+    controle("Lignes du CLSE : nombre ; gardées ; retirées (M€)",
+             [len(lignes), sum(1 for l in lignes if l["arbitrage_clse"] == "Gardé"), round(contraint / 1e6, 2)])
+    ecrire("budget_lignes_2026.csv",
+           ["id", "code_action", "programme", "action", "dispositif", "territoire", "cp_m", "arbitrage_clse",
+            "cp_conserves_m", "cp_retires_m", "nature_depense", "pouvoir_financier_mom", "justification"],
+           [[l["id"], l["code_action"], l["programme"], l["action"], l["dispositif"], l["territoire"],
+             l["cp_plf_2026_m"], l["arbitrage_clse"], l["cp_conserves_m"], l["cp_retires_m"], l["nature_depense"],
+             l["pouvoir_financier_mom"], l["justification"]] for l in lignes])
     lodeom = next(a for a in pap if a["code"] == "138-01")["cp_2026_eur"]
     dot = next(a for a in pap if a["code"] == "123-06")
     controle("Mission Outre-mer 2026 (€)", mission)
-    controle("Marge réellement arbitrée 2026 (€, arrondi)", round(marge))
+    controle("Part avec pouvoir de décision 2026 (€, arrondi)", round(marge))
     controle("Part de la Mission dans le DPT (%)", round(100 * mission / dpt, 2))
-    controle("Part de la marge dans le DPT (%)", round(100 * marge / dpt, 2))
+    controle("Part avec pouvoir de décision dans le DPT (%)", round(100 * marge / dpt, 2))
     controle("Part du DPT hors Mission (%)", round(100 * (1 - mission / dpt), 1))
     controle("Part avec dépenses fiscales (%)", round(100 * marge / (dpt + fiscal), 1))
     ecrire("budget_cascade.csv", ["etape", "libelle", "bas_eur", "haut_eur", "part_dpt_pct", "affiche"],
            [["1", "Effort total de l'État", 0, dpt, 100.0, ("%.2f" % (dpt / 1e9)).replace(".", ",")],
             ["2", "hors Mission Outre-mer", mission, dpt, round(100 * (dpt - mission) / dpt, 1), ""],
             ["3", "Mission Outre-mer", 0, mission, round(100 * mission / dpt, 2), ("%.2f" % (mission / 1e9)).replace(".", ",")],
-            ["4", "engagements contraints", marge, mission, round(100 * contraint / dpt, 2), ""],
-            ["5", "Marge réellement arbitrée", 0, round(marge), round(100 * marge / dpt, 2),
+            ["4", "Le MOM finance", marge, mission, round(100 * contraint / dpt, 2), ""],
+            ["5", "Le MOM finance et décide ou codécide", 0, round(marge), round(100 * marge / dpt, 2),
              ("%.2f" % (marge / 1e9)).replace(".", ",")]])
     ecrire("budget_cascade_detail.csv", ["poste", "cp_eur"],
            [["P138 Emploi outre-mer", p138], ["P123 Conditions de vie outre-mer", p123],
             ["Compensation LODEOM (action 138-01)", lodeom],
             ["Dotations aux collectivités (action 123-06)", dot["cp_2026_eur"]],
-            ["Fraction des dotations retirée (hypothèse)", dot["fraction_engagee_d_avance"]]])
+            ["Part des dotations sans pouvoir de décision (lignes du CLSE)", dot["part_sans_pouvoir_de_decision"]]])
     # les trente missions
     mis = tableau("DATA_Missions_DPT_2026")
     total = ref["Effort total — somme de l'annexe « Synthèse tous crédits »"]
@@ -199,14 +215,14 @@ def fonctionnement(pap, mission, marge):
     tot = {p: sum(a["cp_2026_eur"] for a in pap if a["programme"] == p) for p in ("P138", "P123")}
     lignes = []
     for a in pap:
-        contraint = a["cp_2026_eur"] * a["fraction_engagee_d_avance"]
+        contraint = a["cp_2026_eur"] * a["part_sans_pouvoir_de_decision"]
         lignes.append([a["code"], a["programme"], a["libelle_court"], a["cp_2026_eur"],
                        round(100 * a["cp_2026_eur"] / tot[a["programme"]], 1), round(contraint),
                        round(a["cp_2026_eur"] - contraint), float(a["restes_a_payer_2025_m"] or 0)])
-    controle("Engagé d'avance (euros sur dix)", round(10 * sum(l[5] for l in lignes) / mission))
+    controle("Mission sans pouvoir de décision (euros sur dix)", round(10 * sum(l[5] for l in lignes) / mission))
     controle("Restes à payer 2025 par action, total (M€)", round(sum(l[7] for l in lignes), 1))
     ecrire("fonctionnement_actions.csv",
-           ["code", "programme", "action", "cp_eur", "part_programme_pct", "contraint_eur", "pilotable_eur",
+           ["code", "programme", "action", "cp_eur", "part_programme_pct", "sans_pouvoir_eur", "decide_eur",
             "restes_a_payer_m"], lignes)
     ws = WB["DATA_Restes_a_payer_13_25"]
     rap = [[int(ws.cell(r, 1).value), nombre(ws.cell(r, 3).value), nombre(ws.cell(r, 4).value)]
@@ -460,7 +476,7 @@ def territoires():
             rs = []
             for n in nums:
                 l = par[(n, t)]
-                if n == 3:                       # déjà un écart à l'Hexagone : + 42 % → 1,42
+                if n == 3:                       # déjà un écart à l'Hexagone : + 42 %
                     fr_, r = None, 1 + l[4] / 100
                 else:
                     fr_ = par[(n, "France (réf.)")][4]

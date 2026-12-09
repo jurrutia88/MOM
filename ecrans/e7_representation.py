@@ -10,7 +10,7 @@ import plotly.graph_objects as go
 import streamlit as st
 
 import charte as c
-from composants import chiffres_cles, carte, deux_lignes, en_lettres, entete, fond, fr, glossaire, lire, pied, telecharger, tuile
+from composants import chiffres_cles, carte, fr_typo, deux_lignes, en_lettres, entete, fond, fr, glossaire, lire, pied, telecharger, tuile
 
 RENVOI = "partie « Comment fonctionne le ministère »"       # intitulé définitif à caler sur le rapport
 
@@ -79,12 +79,16 @@ with d:
            f"Mais d'un territoire à l'autre, un député représente de {fr(mini.habitants_par_depute, 0)} habitants "
            f"({mini.territoire}) à {fr(maxi.habitants_par_depute, 0)} ({maxi.territoire}) : près de "
            f"{fr(maxi.habitants_par_depute / mini.habitants_par_depute, 0)} fois plus."], "orange")
-    carte("Les populations utilisées",
-          [f"<b>{r.territoire}</b> : {r.source_population}"
-           + (" (population au 1er janvier 2023)" if "2025-1362" in r.source_population else "")
-           for r in S.itertuples()]
-          + ["Les dates diffèrent d'un territoire à l'autre : la part de population est un ordre de grandeur. "
-             "Saint-Martin et Saint-Barthélemy partagent un seul député."], "bleugris", puces=True)
+# l'encadré des populations, à l'horizontale sous le graphique (arbitrage final du CLSE, 8 décembre 2026) : en
+# colonne, il était plus long que le graphique et laissait de grands vides
+st.markdown('<div class="carte bleugris"><div class="intitule">Les populations utilisées</div>'
+            '<ul style="columns:3 240px;column-gap:32px;margin-bottom:.4rem">'
+            + "".join(f"<li style='break-inside:avoid'>{fr_typo(f'<b>{r.territoire}</b> : {r.source_population}')}"
+                      + (" (population au 1er janvier 2023)" if "2025-1362" in r.source_population else "") + "</li>"
+                      for r in S.itertuples())
+            + "</ul><p>" + fr_typo("Les dates diffèrent d'un territoire à l'autre : la part de population est un ordre "
+                                   "de grandeur. Saint-Martin et Saint-Barthélemy partagent un seul député.")
+            + "</p></div>", unsafe_allow_html=True)
 pied("Code électoral (17e législature) ; Assemblée nationale ; décret n° 2025-1362 du 26 décembre 2025 (INSEE, "
      "populations au 1er janvier 2023) ; INSEE (Mayotte, 2026) ; ISEE (2025) ; ISPF (2022) ; STSEE (2023)",
      statut="Estimé", renvoi=RENVOI)

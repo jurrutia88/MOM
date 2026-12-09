@@ -24,9 +24,9 @@ ECRANS = [
      "Son administration, ses effectifs et les attributions que lui donne le décret."),
     ("ministres", "Les ministres", "Qui a dirigé le ministère ?",
      "Rang, rattachement, durée des mandats, parité de genre et ancrage ultramarin."),
-    ("budget", "Le budget", "Quel pouvoir budgétaire réel a le ministère ?",
-     "De l'effort budgétaire de l'État aux crédits de la mission Outre-mer, leur répartition et les engagements "
-     "restant à payer."),
+    ("budget", "Le budget", "Quel pouvoir budgétaire a le ministère ?",
+     "De l'effort budgétaire de l'État aux crédits de la mission Outre-mer, leur répartition et la part sur laquelle "
+     "le ministère décide ou codécide."),
     ("territoires", "Les inégalités territoriales",
      "Quelles inégalités le fonctionnement actuel produit-il, territoire par territoire ?",
      "Environnement et climat, souveraineté alimentaire, précarité et vie chère, démocratie : les réalités territoire "
@@ -98,14 +98,17 @@ def accueil():
         f'<h1>Le ministère des Outre-mer, rendu lisible</h1>'
         f'<div class="sous">{fr_typo("Huit questions, quelques chiffres sourcés pour chacune, et un renvoi vers le rapport pour aller plus loin.")}</div>'
         f'<div class="chiffres">'
-        f'<div class="chiffre"><b>{n_terr}</b><span>territoires d\'outre-mer, aux statuts différents</span></div>'
-        f'<div class="chiffre"><b>{fr(effort, 2)}{NBSP}Md€</b><span>consacrés par l\'État aux outre-mer en 2026, '
-        f'tous ministères confondus</span></div>'
-        f'<div class="chiffre"><b>{fr(marge, 2)}{NBSP}%</b><span>de cet effort réellement arbitrés par le ministère'
+        f'<div class="chiffre"><b>{n_terr}</b><span>territoires dits d\'Outre-mer, aux statuts différents</span></div>'
+        f'<div class="chiffre"><b>{fr(effort, 2)}{NBSP}Md€</b><span>initialement prévus par l\'État pour les '
+        f'Outre-mer en 2026, tous ministères confondus</span></div>'
+        f'<div class="chiffre"><b>{fr(marge, 2)}{NBSP}%</b><span>de ce budget global sur lesquels le ministère des '
+        f'Outre-mer dispose d\'un pouvoir de décision ou de codécision*, soit {fr(marge, 0)}{NBSP}€ sur 100'
         f'</span></div></div>'
         f'<div class="questions">{"".join(items)}</div>'
-        f'<div class="note">Montants en crédits de paiement. En fond : les contours des treize territoires, chacun à '
-        f'sa propre échelle (Natural Earth).</div></div>',
+        f'<div class="note">* Données budgétaires issues du projet de loi de finances 2026, en crédits de paiement. '
+        f'Sources, méthode de calcul et détail des arbitrages disponibles dans le rapport du CLSE.<br>'
+        f'En arrière-plan : représentation cartographique des treize territoires dits ultramarins, à des échelles '
+        f'différentes (source : Natural Earth).</div></div>',
         unsafe_allow_html=True)
 
 
@@ -130,7 +133,8 @@ for i, (cle, mot, q, quoi) in enumerate(ECRANS, start=1):
         pages.append(st.Page(a_venir(i, q, quoi), title=f"{i} · {mot}", url_path=cle))
 
 st.sidebar.markdown(f"<div style='font-weight:700;letter-spacing:.09em;text-transform:uppercase;"
-                    f"font-size:.74rem;color:{c.VERT}'>CLSE · rapport MOM</div>", unsafe_allow_html=True)
+                    f"font-size:.74rem;color:{c.VERT}'>CLSE · Le ministère des Outre-mer en chiffres</div>",
+                    unsafe_allow_html=True)
 st.navigation(pages).run()
-st.sidebar.caption("Données : documents budgétaires de l'État (PLF, DPT, PAP), JORF, INSEE, IEDOM. "
-                   "Montants en crédits de paiement.")
+st.sidebar.caption("Sources, références documentaires et méthodologies de calcul détaillées dans le rapport · "
+                   "[www.clse.fr](https://www.clse.fr)")
