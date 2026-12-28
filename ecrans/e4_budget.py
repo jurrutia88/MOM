@@ -3,8 +3,8 @@
 
 Textes et chiffres de l'arbitrage final du CLSE (Partie 4 du document de suivi, 8 décembre 2026), validés par José
 le 9 décembre : la part sur laquelle le ministère dispose d'un pouvoir de décision ou de codécision vient de l'analyse
-ligne par ligne du CLSE (onglet DATA_PAP_2026_lignes du socle), pas d'une convention. Dépenses fiscales : Voies et
-Moyens, tome II (convention du 24 novembre, maintenue). Tous les chiffres des phrases viennent des données.
+ligne par ligne du CLSE (onglet DATA_PAP_2026_lignes du socle), pas d'une convention. Dépenses fiscales : montant
+du DPT 2026, p. 10 (arbitrage du CLSE, Partie 5, 21 décembre 2026). Tous les chiffres des phrases viennent des données.
 """
 import plotly.graph_objects as go
 import streamlit as st
@@ -24,8 +24,6 @@ dpt, mission, marge = cas.haut_eur[0], cas.haut_eur[2], cas.haut_eur[4]
 p_mission, p_marge = 100 * mission / dpt, 100 * marge / dpt
 contrib = lire("budget_contributeurs.csv")
 serie = lire("budget_serie.csv")
-fisc = lire("fiscal_serie.csv")
-fin_f = fisc.iloc[-1]
 A = lire("fonctionnement_actions.csv")
 A["libelle"] = A.action.map(lambda t: deux_lignes(t, 26))
 LIG = lire("budget_lignes_2026.csv")
@@ -83,13 +81,20 @@ with d:
            f"décision ou de codécision que sur environ {fr(p_marge, 0)} €.",
            "Une partie importante de son propre budget sert en effet à financer des dépenses automatiques ou des "
            "dispositifs dont le pouvoir de décision financière relève d'autres acteurs.",
-           f"À ces {fr(dpt / 1e9, 2)} Md€ s'ajoutent {fr(fin_f.fiscal_m / 1000, 2)} Md€ de {sigle('dépenses fiscales')} "
-           f"estimées pour {fin_f.annee}, correspondant notamment aux exonérations et réductions d'impôts en faveur des "
+           f"À ces {fr(dpt / 1e9, 2)} Md€ s'ajoutent {fr(K['depenses_fiscales_2026'] / 1e9, 2)} Md€ de {sigle('dépenses fiscales')} "
+           f"estimées pour 2026, correspondant notamment aux exonérations et réductions d'impôts en faveur des "
            "Outre-mer. Le pouvoir de décision du ministère sur ces dispositifs fiscaux n'a pas été étudié ici."],
           "orange")
-pied("DPT Outre-mer, p. 10 ; PAP de la mission Outre-mer, récapitulation des crédits par action ; analyse des textes "
-     "juridiques, budgétaires et contractuels relatifs aux dispositifs étudiés ; Voies et Moyens, tome II (PLF 2026), "
-     "pour les dépenses fiscales", statut="Calcul", renvoi=RENVOI)
+pied("DPT Outre-mer, PLF 2026, p. 10 (effort budgétaire et dépenses fiscales) ; PAP de la mission Outre-mer, récapitulation des crédits par action ; analyse des textes "
+     "juridiques, budgétaires et contractuels relatifs aux dispositifs étudiés ; Voies et Moyens, tome II, PLF 2026 (écart sur les dépenses fiscales)",
+     statut="Calcul", renvoi=RENVOI)
+# José, 28 décembre 2026 : le montant du DPT est accepté, l'écart avec la série des Voies et Moyens est expliqué
+VM = lire("fiscal_serie.csv").set_index("annee").fiscal_m[2026]
+st.caption(f"Pourquoi un autre document officiel donne {fr(VM / 1000, 2)} Md€ de dépenses fiscales : le tome II des « Voies "
+           f"et Moyens » compte un crédit d'impôt pour les investissements productifs à son dernier montant connu "
+           f"({fr(K['fiscal_ecart_credit_impot_2026'], 0)} M€), alors que le DPT le laisse à zéro, faute de chiffrage pour "
+           f"2026. Le DPT ajoute en revanche deux dispositifs, sur le tabac et les déchets "
+           f"({fr(K['fiscal_ecart_ajouts_dpt_2026'], 0)} M€).")
 
 # ───────────────────────────────────────── 2 · la mission, action par action
 st.markdown("### Ses crédits, action par action")

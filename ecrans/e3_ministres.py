@@ -3,7 +3,8 @@
 
 Textes repris du deck du diagnostic (23 septembre 2026), diapositives « Les ministres » et
 « Qui occupe le poste », validés par José. Règle d'ancrage du 17 septembre 2026 : seul compte
-l'ancrage antérieur à la nomination ; « autre forme » jamais confondue avec la naissance.
+l'ancrage antérieur à la nomination. Cinq personnes à ancrage ultramarin fort (au moins 3 critères sur 6 dans la
+grille) : arbitrage du CLSE du 21 décembre 2026, la présentation ne met plus l'accent sur le seul lieu de naissance.
 Règle de comptage du 19 novembre 2026 : le titulaire du portefeuille ; le ministre de l'Intérieur seulement
 quand personne d'autre ne le tient. Tous les chiffres des textes sont calculés depuis donnees/.
 """
@@ -39,10 +40,12 @@ moy, med = M.duree_jours.mean(), M.duree_jours.median()
 courts = int((M.duree_jours < 183).sum())
 AN0 = int(M.debut.min()[:4])                                         # 1959, première nomination de la base
 PREMIERE_FEMME = int(M[M.sexe == "F"].debut.min()[:4])
-PREMIER_ANCRE = int(M[M.ancrage != "aucun"].debut.min()[:4])
+PREMIER_ANCRE = int(M[M.ancrage_fort == "Oui"].debut.min()[:4])
 ordre = M.sort_values("debut").drop_duplicates("ministre")
-NOMS_NES = list(ordre[ordre.ancrage == "né outre-mer"].ministre)
-NOMS_AUTRES = list(ordre[ordre.ancrage == "autre forme"].ministre)
+NOMS_NES = list(ordre[ordre.ne_outre_mer == "Oui"].ministre)
+NOMS_FORTS = list(ordre[ordre.ancrage_fort == "Oui"].ministre)
+AUTRES_FORTS = [m for m in NOMS_FORTS if m not in NOMS_NES]            # ancrage fort sans être né outre-mer
+SEUIL = int(float(K["Ancrage ultramarin fort : critères sur 6, au moins"]))
 NOM_PRES = {"de Gaulle": "de Gaulle", "Pompidou": "Georges Pompidou", "Giscard d'Estaing": "Valéry Giscard d'Estaing",
             "Mitterrand": "François Mitterrand", "Chirac": "Jacques Chirac", "Sarkozy": "Nicolas Sarkozy",
             "Hollande": "François Hollande", "Macron": "Emmanuel Macron"}
@@ -59,7 +62,9 @@ DELEGUES = M[(M.rang == "Ministre délégué") & (M.debut >= "2017")]
 ETAT = M[M.rang == "Ministre d'État"]
 ETAT_ANCIENS = ETAT[ETAT.debut < "2017"]
 ETAT_RECENT = ETAT[ETAT.debut >= "2017"].sort_values("debut").iloc[0]
-nes = M[M.ancrage == "né outre-mer"]
+nes = M[M.ne_outre_mer == "Oui"]
+forts = M[M.ancrage_fort == "Oui"]
+assert set(NOMS_NES) <= set(NOMS_FORTS), "un ministre né outre-mer n'a plus un ancrage fort : revoir les textes"
 
 entete("Écran 4 · Les ministres", "Qui a dirigé le ministère des Outre-mer ?",
        f"{pers} personnes et {n} mandats depuis {AN0}. À quel rang, combien de temps elles restent, et qui elles sont.")
@@ -73,8 +78,11 @@ tuile(t[1], f"≈ {round(moy / 30.44)} mois", f"durée moyenne d'un mandat ({fr(
       f"de {round(med / 30.44)} mois, et {courts} sur {n} moins de six mois", "bleugris")
 femmes = M[M.sexe == "F"].ministre.nunique()
 tuile(t[2], f"{femmes} sur {pers}", f"femmes parmi les ministres, la première en {PREMIERE_FEMME}", "orange")
-tuile(t[3], f"{nes.ministre.nunique()}", f"ministres nés outre-mer en {ARRET.year - AN0} ans, tous entre "
-      f"{nes.debut.min()[:4]} et {nes.fin.max()[:4]} — aucun depuis", "orange")
+tuile(t[3], f"{len(NOMS_FORTS)}", f"présentaient un {sigle('ancrage')} ultramarin fort avant leur nomination. En "
+      f"{ARRET.year - AN0} ans ({AN0}-{ARRET.year}), seuls {en_lettres(len(NOMS_NES))} ministres sont nés outre-mer. Ils "
+      f"se sont succédé entre {nes.debut.min()[:4]} et {nes.fin.max()[:4]}. Aucun autre ministre né outre-mer n'a été "
+      "nommé depuis.*", "orange")
+st.caption(r"\* Voir la note méthodologique dans le rapport.")
 st.markdown("")
 
 # ───────────────────────────────────────── 1 · un portefeuille qui tourne
@@ -173,10 +181,10 @@ pied(SOURCE + ". Une barre = un mandat, de la nomination à la fin des fonctions
 st.markdown("### Qui occupe le poste ?")
 g, d = st.columns([1.65, 1], gap="large")
 cs = [d, d, g]
-# la figure du deck (« Quatre ministres nés outre-mer… ») : une colonne par président, une case par mandat dans
-# l'ordre chronologique (de gauche à droite, puis de bas en haut), la couleur de l'ancrage, un point pour une femme.
+# une colonne par président, une case par mandat dans
+# l'ordre chronologique (de gauche à droite, puis de bas en haut), la couleur de l'ancrage fort, un point pour une femme.
 # Le survol donne le nom et les années.
-ANCRAGE = {"né outre-mer": c.ORANGE, "autre forme": "#B8AA96", "aucun": "#DAD5CC"}
+ANCRAGE = {"Oui": c.ORANGE, "Non": "#DAD5CC"}
 with g:
     M = M.sort_values("debut")
     der = M.debut.max()
@@ -196,7 +204,7 @@ with g:
             x = 4 * i_ + k % 3
             y = k // 3
             fig.add_shape(type="path", path=case(x - 0.42, y - 0.44, x + 0.42, y + 0.44), line=dict(width=0),
-                          fillcolor=ANCRAGE[r.ancrage], layer="below")
+                          fillcolor=ANCRAGE[r.ancrage_fort], layer="below")
             cx.append(x)
             cy.append(y)
             info.append(f"<b>{r.ministre}</b> ({annees(r)})<br>{r.fonction}<br>{r.duree_jours} jours")
@@ -209,15 +217,14 @@ with g:
                              marker=dict(size=9, color=c.MARINE, line=dict(color="#FFFFFF", width=1.5))))
     for anc, col in ANCRAGE.items():                       # la légende : une pastille par ancrage
         fig.add_trace(go.Scatter(x=[None], y=[None], mode="markers",
-                                 name={"aucun": "aucun ancrage", "autre forme": "autre forme d'ancrage"}.get(anc, anc),
+                                 name={"Oui": "ancrage ultramarin fort", "Non": "autres ministres"}[anc],
                                  marker=dict(symbol="square", size=13, color=col)))
-    # sous chaque colonne, la part des mandats : une femme, né outre-mer, autre forme d'ancrage
-    LIGNES = [("part_femmes_pct", "une femme", -1.55), ("part_nes_om_pct", "né outre-mer", -2.2),
-              ("part_autre_forme_pct", "autre forme", -2.85)]
+    # sous chaque colonne, la part des mandats : une femme, un ancrage ultramarin fort
+    LIGNES = [("part_femmes_pct", "une femme", -1.55), ("part_ancrage_fort_pct", "ancrage fort", -2.2)]
     for i_, row in P.iterrows():
         for col, _, yy in LIGNES:
             fig.add_annotation(x=4 * i_ + 1, y=yy, text=f"<b>{row[col]:.0f}{NBSP}%</b>", showarrow=False,
-                               font=dict(size=11, color=c.ORANGE if col == "part_nes_om_pct" and row[col]
+                               font=dict(size=11, color=c.ORANGE if col == "part_ancrage_fort_pct" and row[col]
                                          else c.MARINE))
     COURT_P = {"Giscard d'Estaing": "Giscard"}
     fig.update_layout(
@@ -228,16 +235,17 @@ with g:
                    ticktext=[f"{COURT_P.get(p, p)}<br>{a_}-{str(int(b_))[2:] if pd.notna(b_) else ''}"
                              for p, a_, b_ in zip(P.president, P.debut, P.fin)],
                    tickfont=dict(size=11, color=c.MARINE)),
-        yaxis=dict(range=[-3.25, M.groupby("president").size().max() // 3 + 0.6], showgrid=False, showline=False,
+        yaxis=dict(range=[-2.6, M.groupby("president").size().max() // 3 + 0.6], showgrid=False, showline=False,
                    zeroline=False, tickvals=[yy for *_, yy in LIGNES], ticktext=[t for _, t, _ in LIGNES],
                    tickfont=dict(size=11, color=c.GRIS)))
     fig.add_hline(y=-1.05, line=dict(color=c.FILET, width=1))
     st.plotly_chart(fig, width="stretch", config=c.CONFIG)
 carte("Ce graphique montre que…",
-      [(f"aucune femme et aucun ministre lié à l'outre-mer avant {PREMIERE_FEMME}. Les " if PREMIERE_FEMME == PREMIER_ANCRE
-        else f"aucune femme avant {PREMIERE_FEMME} et aucun ministre lié à l'outre-mer avant {PREMIER_ANCRE}. Les ")
-       + f"{en_lettres(len(NOMS_NES))} ministres nés outre-mer se succèdent tous entre {nes.debut.min()[:4]} et "
-       f"{nes.fin.max()[:4]}, sous des majorités de droite puis de gauche ; depuis, plus aucun.",
+      [(f"aucune femme et aucun ministre à l'ancrage ultramarin fort avant {PREMIERE_FEMME}. Les " if PREMIERE_FEMME == PREMIER_ANCRE
+        else f"aucune femme avant {PREMIERE_FEMME} et aucun ministre à l'ancrage ultramarin fort avant {PREMIER_ANCRE}. Les ")
+       + f"{en_lettres(len(NOMS_FORTS))} ministres à l'ancrage ultramarin fort se succèdent entre "
+       f"{forts.debut.min()[:4]} et {forts.fin.max()[:4]}, sous "
+       f"{et(NOM_PRES[p] for p in PRES if p in set(forts.president))} ; depuis, plus aucun.",
        f"Les femmes restent présentes, mais leur part recule : "
        f"{P.set_index('president').part_femmes_pct['Hollande']} % des mandats sous François Hollande, "
        f"{P.set_index('president').part_femmes_pct['Macron']} % depuis."], "orange", cs[0])
@@ -247,11 +255,13 @@ carte("Femmes ministres : repères historiques",
        f"<b>{nes.debut.min()[:4]}</b> — la première ministre née outre-mer, {NOMS_NES[0]}, est nommée un mois "
        f"après le décret du 27 mai 2009 qui clôt la grève générale de Guadeloupe, "
        f"{en_lettres(int(nes.debut.min()[:4]) - AN0)} ans après la création du portefeuille.",
-       f"<b>{nes.fin.max()[:4]}</b> — la parenthèse se ferme trois semaines après l'accord qui clôt le mouvement social en Guyane."], "bleugris", cs[1])
-carte("Qui, et de quel ancrage",
-      [f"<b>Nés outre-mer</b> : {', '.join(NOMS_NES)}.",
-       f"<b>Autre forme d'{sigle('ancrage')}</b> : {', '.join(NOMS_AUTRES)} — "
-       "activité, enfance ou fonctions outre-mer antérieures à la nomination."], "bleu", cs[2])
+       f"<b>{nes.fin.max()[:4]}</b> — le dernier mandat d'une ministre née outre-mer, {NOMS_NES[-1]}, s'achève trois semaines après l'accord qui clôt le mouvement social en Guyane."], "bleugris", cs[1])
+carte(f"Les {en_lettres(len(NOMS_FORTS))} ministres à l'ancrage ultramarin fort",
+      [f"{et(NOMS_FORTS)} remplissaient, avant leur nomination, au moins {en_lettres(SEUIL)} des six critères de la "
+       "grille du CLSE.",
+       f"{et(NOMS_NES)} sont nés outre-mer. {et(AUTRES_FORTS)}, née dans l'Hexagone, a grandi, travaillé et été élue à "
+       "Saint-Pierre-et-Miquelon."], "bleu", cs[2])
+assert AUTRES_FORTS == ["Annick Girardin"], "la phrase sur Annick Girardin ne tient plus : la revoir"
 pied(SOURCE + " ; grille d'ancrage ultramarin du CLSE (naissance, ascendance, résidence, activité, mandat, "
      "engagement), lien antérieur à la nomination", statut="Calcul", renvoi=RENVOI)
 
@@ -263,7 +273,7 @@ T = T.sort_values("debut", ascending=False)
 st.dataframe(pd.DataFrame({
     "Ministre": T.ministre, "Fonction": T.fonction, "Gouvernement": T.gouvernement,
     "Début": pd.to_datetime(T.debut).dt.strftime("%d/%m/%Y"), "Fin": pd.to_datetime(T.fin).dt.strftime("%d/%m/%Y"),
-    "Jours": T.duree_jours, "Ancrage": T.ancrage}), hide_index=True, width="stretch",
+    "Jours": T.duree_jours, "Ancrage ultramarin fort": T.ancrage_fort.map({"Oui": "Oui", "Non": "—"})}), hide_index=True, width="stretch",
     height=min(38 + 35 * len(T), 420))
 pied(SOURCE + ". Fin du dernier mandat : date d'arrêt de la base, la ministre étant toujours en fonction")
 

@@ -81,12 +81,15 @@ with d:
            f"{fr(maxi.habitants_par_depute / mini.habitants_par_depute, 0)} fois plus."], "orange")
 # l'encadré des populations, à l'horizontale sous le graphique (arbitrage final du CLSE, 8 décembre 2026) : en
 # colonne, il était plus long que le graphique et laissait de grands vides
-st.markdown('<div class="carte bleugris"><div class="intitule">Les populations utilisées</div>'
-            '<ul style="columns:3 240px;column-gap:32px;margin-bottom:.4rem">'
-            + "".join(f"<li style='break-inside:avoid'>{fr_typo(f'<b>{r.territoire}</b> : {r.source_population}')}"
+# police nettement réduite : les sources ne prennent pas la place des contenus (CLSE, 9 et 21 décembre 2026)
+PETIT = "font-size:.7rem;line-height:1.35;margin:0 0 .1rem 0"
+st.markdown('<div class="carte bleugris" style="padding:10px 16px 8px 16px"><div class="intitule" '
+            'style="font-size:.66rem;margin-bottom:.3rem">Les populations utilisées</div>'
+            '<ul style="columns:3 240px;column-gap:28px;margin-bottom:.3rem">'
+            + "".join(f"<li style='break-inside:avoid;{PETIT}'>{fr_typo(f'<b>{r.territoire}</b> : {r.source_population}')}"
                       + (" (population au 1er janvier 2023)" if "2025-1362" in r.source_population else "") + "</li>"
                       for r in S.itertuples())
-            + "</ul><p>" + fr_typo("Les dates diffèrent d'un territoire à l'autre : la part de population est un ordre "
+            + f"</ul><p style='{PETIT}'>" + fr_typo("Les dates diffèrent d'un territoire à l'autre : la part de population est un ordre "
                                    "de grandeur. Saint-Martin et Saint-Barthélemy partagent un seul député.")
             + "</p></div>", unsafe_allow_html=True)
 pied("Code électoral (17e législature) ; Assemblée nationale ; décret n° 2025-1362 du 26 décembre 2025 (INSEE, "

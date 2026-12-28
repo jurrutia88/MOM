@@ -48,11 +48,11 @@ def accueil():
     st.markdown(f"""<style>
     .accueil {{ padding: 18px 10px 18px 10px;
                 margin-top: 8px; }}
-    .accueil .surtitre {{ font-size:.78rem; font-weight:700; letter-spacing:.12em; text-transform:uppercase;
-                          color:{c.VERT}; }}
     .accueil h1 {{ font-size: clamp(1.8rem, 4vw, 2.7rem); line-height:1.12; margin:.3rem 0 .5rem 0; padding:0;
                    color:{c.MARINE}; font-weight:900; }}
     .accueil .sous {{ color:{c.GRIS}; font-style:italic; font-size:1.05rem; line-height:1.5; max-width:640px; }}
+    .accueil .sous2 {{ color:{c.MARINE}; font-weight:700; font-size:.88rem; line-height:1.45; max-width:640px;
+                      margin-top:8px; }}
     .accueil .chiffres {{ display:flex; flex-wrap:wrap; gap:0; margin:22px 0 6px 0; }}
     .accueil .chiffre {{ flex:1 1 160px; padding:2px 18px 6px 0; margin-right:18px; border-right:1px solid {c.FILET}; }}
     .accueil .chiffre:last-child {{ border-right:none; }}
@@ -94,9 +94,10 @@ def accueil():
             items.append(f'<div class="q avenir">{corps.replace("</span></span>", "")}'
                          f'<span class="bientot">en préparation</span></span></span><span></span></div>')
     st.markdown(
-        f'<div class="accueil"><div class="surtitre">Le compagnon du rapport du CLSE</div>'
-        f'<h1>Le ministère des Outre-mer, rendu lisible</h1>'
-        f'<div class="sous">{fr_typo("Huit questions, quelques chiffres sourcés pour chacune, et un renvoi vers le rapport pour aller plus loin.")}</div>'
+        # titre et sous-titres arrêtés par le CLSE (Partie 5, 21 décembre 2026)
+        f'<div class="accueil"><h1>Le ministère des Outre-mer en chiffres</h1>'
+        f'<div class="sous">{fr_typo("Comprendre son histoire, son fonctionnement, ses moyens et son pouvoir de décision. Explorer les pistes pour le transformer.")}</div>'
+        f'<div class="sous2">Un outil interactif pour explorer les données et les enseignements du rapport du CLSE.</div>'
         f'<div class="chiffres">'
         f'<div class="chiffre"><b>{n_terr}</b><span>territoires dits d\'Outre-mer, aux statuts différents</span></div>'
         f'<div class="chiffre"><b>{fr(effort, 2)}{NBSP}Md€</b><span>initialement prévus par l\'État pour les '

@@ -29,8 +29,8 @@ GLOSSAIRE = {
     "LODEOM": "Loi pour le développement économique des outre-mer (2009). Le ministère compense aux "
               "organismes sociaux les exonérations de cotisations qu'elle accorde : la dépense suit l'emploi "
               "et la loi, sans arbitrage annuel.",
-    "CP": "Crédits de paiement : l'argent effectivement décaissé dans l'année. C'est la mesure retenue partout "
-          "dans cette application.",
+    "CP": "Crédits de paiement : les sommes destinées à être versées au cours de l'année. C'est la mesure retenue "
+          "partout dans cette application.",
     "dépenses fiscales": "Impôts que l'État renonce à percevoir (réductions, exonérations, taux réduits). "
                          "Elles soutiennent les outre-mer hors budget : c'est un manque à gagner estimé, pas "
                          "de l'argent versé, et il ne s'additionne donc pas aux crédits.",
@@ -76,9 +76,9 @@ GLOSSAIRE = {
                         "former un groupe, qui donne des moyens et du temps de parole.",
     "plein exercice": "Un portefeuille de plein exercice relève directement du Premier ministre ; le cas contraire est "
                       "le rattachement au ministre de l'Intérieur, qui en a alors l'autorité.",
-    "ancrage": "Un lien avec un territoire d'outre-mer antérieur à la nomination. « Né outre-mer » : la "
-               "naissance. « Autre forme » : ascendance, résidence, activité, mandat ou engagement, d'après la "
-               "grille d'ancrage du CLSE.",
+    "ancrage": "Un lien avec un territoire d'outre-mer antérieur à la nomination. La grille du CLSE retient "
+               "six critères : naissance, ascendance, résidence, activité professionnelle, mandat électif et "
+               "participation citoyenne. L'ancrage est dit fort à partir de trois critères.",
 }
 
 

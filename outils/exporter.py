@@ -107,6 +107,8 @@ def chiffres_cites():
     transmis aux écrans par donnees/chiffres_cites.csv. Aucun chiffre n'est écrit dans le code des écrans."""
     L = tableau("REF_Chiffres_cites")
     v = {l["cle"]: l["valeur"] for l in L}
+    fiscal = next(l for l in tableau("REF_Budget_2026")
+                  if l["repere"] == "Dépenses fiscales outre-mer 2026 — DPT, montant affiché")
     assert v["missions_dpt_2026"] == len(tableau("DATA_Missions_DPT_2026")), \
         "le DPT annonce un nombre de missions différent de celui de DATA_Missions_DPT_2026"
     controle("Chiffres cités : écart AE-CP du P123 en LFI 2025 (M€) ; restes à payer en interventions aux "
@@ -128,14 +130,18 @@ def chiffres_cites():
            [[l["cle"], l["valeur"], l["unite"], l["libelle"], l["source"]] for l in L]
            + [["gdr_ultramarins_l%d" % lg, ultra[lg], "députés",
                "Députés ultramarins du groupe GDR en fin de %de législature" % lg,
-               "Calcul : onglet POL_GDR_elus (liste des élus)"] for lg in fin])
+               "Calcul : onglet POL_GDR_elus (liste des élus)"] for lg in fin]
+           + [["depenses_fiscales_2026", fiscal["valeur_eur"], "€",
+               "Dépenses fiscales en faveur des Outre-mer estimées pour 2026", fiscal["source"]]])
 
 
 # ─────────────────────────────────────────────── 1 · budget : cascade, missions, séries
 def budget():
     ref = {l["repere"]: l["valeur_eur"] for l in tableau("REF_Budget_2026")}
     dpt = ref["Effort total de l'État outre-mer (DPT, hors fiscal)"]
-    fiscal = ref["Dépenses fiscales outre-mer 2026 — norme retenue"]
+    # montant affiché : celui du DPT, même document que l'effort (CLSE, 21 décembre 2026) ; la série vient des V&M
+    fiscal = ref["Dépenses fiscales outre-mer 2026 — DPT, montant affiché"]
+    controle("Dépenses fiscales 2026 selon le DPT, montant affiché (Md€)", round(fiscal / 1e9, 2))
     pap = tableau("DATA_PAP_2026_actions")
     p138 = sum(a["cp_2026_eur"] for a in pap if a["programme"] == "P138")
     p123 = sum(a["cp_2026_eur"] for a in pap if a["programme"] == "P123")
@@ -201,6 +207,12 @@ def budget():
              nombre(ws.cell(r, 5).value), nombre(ws.cell(r, 6).value)]
             for r in lignes_de(ws) if isinstance(ws.cell(r, 1).value, (int, float))]
     controle("Dépenses fiscales : dernière année (M€ ; ratio)", [fisc[-1][0], fisc[-1][2], fisc[-1][4]])
+    # l'écart entre les Voies et Moyens et le DPT, affiché à l'écran Budget, doit se refermer (DPT arrondi à 10 M€)
+    ref = {l["repere"]: l["valeur_eur"] for l in tableau("REF_Budget_2026")}
+    cite = {l["cle"]: l["valeur"] for l in tableau("REF_Chiffres_cites")}
+    assert abs(fisc[-1][2] - cite["fiscal_ecart_credit_impot_2026"] + cite["fiscal_ecart_ajouts_dpt_2026"]
+               - ref["Dépenses fiscales outre-mer 2026 — DPT, montant affiché"] / 1e6) <= 5, \
+        "l'écart de dépenses fiscales entre Voies et Moyens et DPT ne se referme plus"
     controle("Dépenses fiscales : pic (M€)", max(f[2] for f in fisc))
     ecrire("fiscal_serie.csv", ["annee", "gouvernement", "fiscal_m", "mission_m", "ratio"], fisc)
     # la tour de contrôle (sources et statuts)
@@ -251,6 +263,9 @@ def ministres():
     j = jour
     P = tableau("REF_Presidences")
     court = {p["president"]: p["nom_court"] for p in P}
+    # l'ancrage ultramarin fort : au moins 3 critères sur 6 dans la grille (les cinq personnes retenues par le CLSE)
+    seuil = parametres()["Ancrage ultramarin fort : nombre minimal de critères sur six"]
+    criteres = {g["ministre"]: g["total_sur_6"] for g in tableau("DATA_Ancrage_grille")}
     lignes = []
     for m in M:
         lignes.append([m["id"], m["prenom"] + " " + m["nom"], m["sexe"], m["ancrage_retenu"],
@@ -265,6 +280,8 @@ def ministres():
     f = [l for l in lignes if l[2] == "F"]
     ne = [l for l in lignes if l[3] == "né outre-mer"]
     anc = [l for l in lignes if l[3] != "aucun"]
+    fort = [l for l in lignes if criteres[l[1]] >= seuil]
+    controle("Ministres : ancrage ultramarin fort (personnes ; mandats)", [pers(fort), len(fort)])
     rangs = [l[4] for l in lignes]
     controle("Ministres : personnes ; mandats", [pers(lignes), len(lignes)])
     controle("Ministres : durée moyenne ; médiane ; min ; max (jours)",
@@ -289,17 +306,18 @@ def ministres():
                      round(st_.mean(l[12] for l in L)), round(len(L) / ans, 2),
                      sum(1 for l in L if l[9] != "plein exercice"),
                      round(100 * sum(1 for l in L if l[2] == "F") / len(L)),
-                     round(100 * sum(1 for l in L if l[3] == "né outre-mer") / len(L)),
-                     round(100 * sum(1 for l in L if l[3] == "autre forme") / len(L))])
+                     round(100 * sum(1 for l in L if criteres[l[1]] >= seuil) / len(L))])
     for k_, i in (("mandats", 3), ("personnes", 4), ("durée moyenne (j)", 5), ("mandats par an", 6),
                   ("rattachés à l'Intérieur", 7), ("part de femmes (%)", 8)):
         controle("Par présidence : " + k_, [p[i] for p in pres])
     ecrire("ministres_mandats.csv",
-           ["id", "ministre", "sexe", "ancrage", "rang", "fonction", "gouvernement", "president",
-            "premier_ministre", "rattachement", "debut", "fin", "duree_jours"], lignes)
+           ["id", "ministre", "sexe", "ne_outre_mer", "criteres_ancrage_sur_6", "ancrage_fort", "rang", "fonction", "gouvernement", "president",
+            "premier_ministre", "rattachement", "debut", "fin", "duree_jours"],
+           [l[:3] + ["Oui" if l[3] == "né outre-mer" else "Non", criteres[l[1]],
+                     "Oui" if criteres[l[1]] >= seuil else "Non"] + l[4:] for l in lignes])
     ecrire("ministres_presidents.csv",
            ["president", "debut", "fin", "mandats", "ministres", "duree_moyenne_j", "mandats_par_an",
-            "rattaches_interieur", "part_femmes_pct", "part_nes_om_pct", "part_autre_forme_pct"], pres)
+            "rattaches_interieur", "part_femmes_pct", "part_ancrage_fort_pct"], pres)
     # les périodes de rattachement à l'Intérieur, calculées (l'écran 1 les cite)
     ratt = sorted((l[10], l[11], l[1]) for l in lignes if l[9] != "plein exercice")
     periodes = []
@@ -330,7 +348,8 @@ def ministres():
         ["Mandats de moins de six mois", sum(1 for x in d if x < 183)],
         ["Femmes (personnes)", pers(f)], ["Femmes (mandats)", len(f)],
         ["Nés outre-mer (personnes)", pers(ne)], ["Nés outre-mer (mandats)", len(ne)],
-        ["Toute forme d'ancrage (personnes)", pers(anc)], ["Toute forme d'ancrage (mandats)", len(anc)],
+        ["Ancrage ultramarin fort (personnes)", pers(fort)], ["Ancrage ultramarin fort (mandats)", len(fort)],
+        ["Ancrage ultramarin fort : critères sur 6, au moins", seuil],
         ["Mandats de plein exercice", sum(1 for l in lignes if l[9] == "plein exercice")],
         ["Mandats rattachés à l'Intérieur", sum(1 for l in lignes if l[9] != "plein exercice")],
         ["Mandats de ministre d'État", rangs.count("Ministre d'État")], ["Mandats de ministre", rangs.count("Ministre")],
