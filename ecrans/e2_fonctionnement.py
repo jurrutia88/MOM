@@ -71,7 +71,7 @@ with d:
     carte("Payé par l'Intérieur",
           ["Depuis 2012, une convention de gestion confie les personnels du ministère au programme 216 du "
            "ministère de l'Intérieur : sa masse salariale n'apparaît pas dans sa propre mission."], "orange")
-pied("Jaune « Personnels affectés dans les cabinets ministériels », PLF 2027 (situation au 1er juillet 2026) ; Ministère des Outre-mer, "
+pied("Direction du Budget, Cabinets ministériels au 1er juillet 2026 ; Ministère des Outre-mer, "
      "Guide ultramarin du 9 mars 2026 ; Sénat, rapport n° 810 (2025-2026), « Les inégalités systémiques outre-mer » ; PAP 2026, programme 216 ; "
      "arrêté du 30 octobre 2013 (sous-directions)", renvoi=RENVOI)
 

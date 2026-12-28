@@ -203,7 +203,7 @@ with d:
         "« près d'un tiers » pour les écoles ne tient plus : revoir la phrase"
     carte("Ce graphique montre que…",
           [f"Sur les {fr(dpt / 1e9, 2)} Md€ initialement prévus par l'État pour les Outre-mer en 2026, près d'un tiers "
-           f"({fr(part('Enseignement scolaire'), 0)} %) est destiné au fonctionnement des écoles, collèges et lycées, "
+           f"est destiné au fonctionnement des écoles, collèges et lycées, "
            f"notamment à la rémunération des enseignants.",
            f"Le ministère des Outre-mer arrive en {RANG[ordre.index('Outre-mer') + 1]} position avec "
            f"{fr(p_mission, 1)} % du budget global. Il est donc chargé de coordonner une politique publique dont "
@@ -232,8 +232,9 @@ with g:
     if len(trous):
         st.caption(f"*{annees(trous)} : le document de l'année ne donne pas l'effort global en crédits de paiement.*")
 with d:
+    assert 18 <= s1.annee - s0.annee < 20, "« près de 20 ans » ne tient plus : revoir la phrase"
     carte("Ce graphique montre que…",
-          [f"En {s1.annee - s0.annee} ans, malgré l'augmentation de son budget, le poids du ministère des "
+          [f"En près de 20 ans, malgré l'augmentation de son budget, le poids du ministère des "
            f"Outre-mer dans l'effort budgétaire global de l'État a diminué, passant de <b>{fr(s0.part_pct)} % en "
            f"{s0.annee} à {fr(s1.part_pct)} % en {s1.annee}</b>."], "bleugris")
 pied(f"Documents de politique transversale « Outre-mer » {s0.annee}-{s1.annee} ; PLF, état B (mission Outre-mer, CP)",
